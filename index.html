@@ -1,482 +1,1597 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>三角形四心互動實驗室 | Triangle Centres Interactive Lab</title>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<style>
-  body{font-family:Inter,'Noto Sans TC',system-ui,sans-serif;background:#f8fafc;color:#0f172a}
-  .math{font-family:'Times New Roman','Noto Serif TC',Georgia,serif;font-style:italic}
-  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.88em;line-height:1.15}
-  .frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 1px}
-  .frac>span:last-child{padding:1px 4px 0}
-  canvas{touch-action:none;user-select:none;-webkit-user-select:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三角形四心互動實驗室 | Triangle Centres Interactive Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .math {
+      font-family: 'Times New Roman', 'Noto Serif TC', Georgia, serif;
+      font-style: italic;
+    }
+    .math-rm {
+      font-family: 'Times New Roman', 'Noto Serif TC', Georgia, serif;
+      font-style: normal;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.15;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+
+    canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
-<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-    <div class="min-w-0">
-      <h1 id="appTitle" class="text-sm sm:text-base font-bold truncate">三角形四心互動實驗室 Triangle Centres Lab</h1>
-      <p id="appSubtitle" class="text-[11px] text-slate-500 hidden sm:block truncate">拖曳頂點 A、B、C | Drag A, B, C to explore G, I, O, H</p>
-    </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
-        <button data-lang="bi" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-indigo-700">英中</button>
-        <button data-lang="zh" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600">繁中</button>
-        <button data-lang="en" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600">EN</button>
-      </div>
-      <button id="btnQuizOpen" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">測驗 Quiz</button>
-      <button id="btnReset" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">重設 Reset</button>
-    </div>
-  </div>
-</header>
 
-<main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-  <section class="lg:col-span-7 flex flex-col gap-3">
-    <div class="bg-white p-1.5 rounded-xl border border-slate-200 flex flex-wrap gap-1">
-      <button data-mode="centroid" class="mode-tab flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white">形心 G</button>
-      <button data-mode="incentre" class="mode-tab flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">內心 I</button>
-      <button data-mode="circumcentre" class="mode-tab flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">外心 O</button>
-      <button data-mode="orthocentre" class="mode-tab flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">垂心 H</button>
-      <button data-mode="all" class="mode-tab flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">四心同圖</button>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-3 py-2 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span id="presetLabel" class="text-[11px] font-semibold text-slate-500">預設 Preset：</span>
-          <button data-preset="acute" class="preset-btn px-2 py-1 rounded border border-slate-200 bg-white text-xs hover:border-indigo-400">銳角 Acute</button>
-          <button data-preset="right" class="preset-btn px-2 py-1 rounded border border-slate-200 bg-white text-xs hover:border-indigo-400">直角 Right</button>
-          <button data-preset="obtuse" class="preset-btn px-2 py-1 rounded border border-slate-200 bg-white text-xs hover:border-indigo-400">鈍角 Obtuse</button>
-          <button data-preset="equilateral" class="preset-btn px-2 py-1 rounded border border-slate-200 bg-white text-xs hover:border-indigo-400">等邊 Equilateral</button>
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="triangle" class="w-4 h-4"></i>
         </div>
+        <div class="min-w-0">
+          <h1 id="appTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">三角形四心互動實驗室 Triangle Centres Lab</h1>
+          <p id="appSubtitle" class="text-[11px] text-slate-500 hidden sm:block truncate">拖曳頂點 A、B、C，即時觀察形心 (G)、內心 (I)、外心 (O)、垂心 (H) | Drag A, B, C to explore G, I, O, H</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="語言切換 Language">
+          <button data-lang="bi" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-white text-indigo-700 shadow-xs transition-colors">英中</button>
+          <button data-lang="zh" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors">繁中</button>
+          <button data-lang="en" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors">EN</button>
+        </div>
+        <button id="btnQuizOpen" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+          <span id="btnQuizLabel">測驗 Quiz</span>
+        </button>
+        <button id="btnReset" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span id="btnResetLabel" class="hidden sm:inline">重設 Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left Column: Interactive Canvas & Controls (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+
+      <!-- Mode Tabs -->
+      <div class="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-1" role="tablist" aria-label="選擇三角形中心">
+        <button data-mode="centroid" class="mode-tab flex-1 min-w-[78px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-white/90 inline-block"></span>
+          <span>形心 G</span>
+        </button>
+        <button data-mode="incentre" class="mode-tab flex-1 min-w-[78px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+          <span>內心 I</span>
+        </button>
+        <button data-mode="circumcentre" class="mode-tab flex-1 min-w-[78px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+          <span>外心 O</span>
+        </button>
+        <button data-mode="orthocentre" class="mode-tab flex-1 min-w-[78px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+          <span>垂心 H</span>
+        </button>
+        <button data-mode="all" class="mode-tab flex-1 min-w-[88px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>四心同圖</span>
+        </button>
+      </div>
+
+      <!-- Canvas Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- Toolbar above canvas -->
+        <div class="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="presetLabel" class="text-[11px] font-semibold text-slate-500 mr-1">預設 Preset：</span>
+            <button data-preset="acute" class="preset-btn px-2 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors">銳角</button>
+            <button data-preset="right" class="preset-btn px-2 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors">直角</button>
+            <button data-preset="obtuse" class="preset-btn px-2 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors">鈍角</button>
+            <button data-preset="equilateral" class="preset-btn px-2 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors">等邊</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+              <input id="chkSnap" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span id="snapLabel">貼齊格線 Snap</span>
+            </label>
+            <span id="triangleTypeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">銳角三角形</span>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas Container -->
+        <div id="canvasWrapper" class="relative w-full h-[360px] sm:h-[440px] bg-white cursor-crosshair">
+          <canvas id="geoCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Collinear warning overlay -->
+          <div id="collinearWarning" class="hidden absolute inset-x-4 top-3 bg-rose-50/95 border border-rose-200 text-rose-700 px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2 shadow-sm pointer-events-none">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+            <span id="collinearText">三點共線（面積為 0），請拖曳頂點以形成三角形。Collinear points (Area = 0).</span>
+          </div>
+
+          <!-- Drag hint pill -->
+          <div class="absolute bottom-2.5 left-3 pointer-events-none bg-white/85 backdrop-blur-sm border border-slate-200/80 px-2.5 py-1 rounded-full text-[11px] text-slate-500 shadow-sm flex items-center gap-1.5">
+            <i data-lucide="move" class="w-3 h-3 text-indigo-500"></i>
+            <span id="dragHintText">拖曳頂點 A、B、C 觀察變化 | Drag A, B, C</span>
+          </div>
+        </div>
+
+        <!-- Contextual Visual Options Bar (changes per mode) -->
+        <div id="visualOptionsBar" class="px-3.5 py-2.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center gap-3 text-xs">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Editable Vertex Coordinates Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="crosshair" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span id="coordBarTitle">頂點坐標 Vertex Coordinates</span>
+          </span>
+          <span id="areaReadout" class="text-xs font-medium text-slate-500">面積 Δ = --</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-50 rounded-lg p-2 border border-slate-200/80 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0">A</span>
+            <div class="flex items-center gap-1 min-w-0 flex-1">
+              <span class="text-[11px] text-slate-400">(</span>
+              <input id="ax" type="number" step="0.5" min="-9" max="9" class="coord-input w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs text-center font-mono focus:outline-none focus:border-indigo-500" aria-label="A x座標" />
+              <span class="text-[11px] text-slate-400">,</span>
+              <input id="ay" type="number" step="0.5" min="-7" max="7" class="coord-input w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs text-center font-mono focus:outline-none focus:border-indigo-500" aria-label="A y座標" />
+              <span class="text-[11px] text-slate-400">)</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2 border border-slate-200/80 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0">B</span>
+            <div class="flex items-center gap-1 min-w-0 flex-1">
+              <span class="text-[11px] text-slate-400">(</span>
+              <input id="bx" type="number" step="0.5" min="-9" max="9" class="coord-input w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs text-center font-mono focus:outline-none focus:border-indigo-500" aria-label="B x座標" />
+              <span class="text-[11px] text-slate-400">,</span>
+              <input id="by" type="number" step="0.5" min="-7" max="7" class="coord-input w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs text-center font-mono focus:outline-none focus:border-indigo-500" aria-label="B y座標" />
+              <span class="text-[11px] text-slate-400">)</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2 border border-slate-200/80 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0">C</span>
+            <div class="flex items-center gap-1 min-w-0 flex-1">
+              <span class="text-[11px] text-slate-400">(</span>
+              <input id="cx" type="number" step="0.5" min="-9" max="9" class="coord-input w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs text-center font-mono focus:outline-none focus:border-indigo-500" aria-label="C x座標" />
+              <span class="text-[11px] text-slate-400">,</span>
+              <input id="cy" type="number" step="0.5" min="-7" max="7" class="coord-input w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs text-center font-mono focus:outline-none focus:border-indigo-500" aria-label="C y座標" />
+              <span class="text-[11px] text-slate-400">)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Theory, Properties & Live Calculations (5 cols on lg) -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+      <div id="infoPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+        <!-- Populated dynamically based on selected mode -->
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div class="flex items-center gap-2">
-          <label class="inline-flex items-center gap-1 text-xs text-slate-600 cursor-pointer"><input id="chkSnap" type="checkbox" checked class="rounded"/> <span id="snapLabel">貼齊格線 Snap</span></label>
-          <span id="triangleTypeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="award" class="w-4 h-4"></i>
+          </span>
+          <h2 id="quizModalTitle" class="text-sm font-bold text-slate-900">四心概念隨堂測驗 Triangle Centres Quiz</h2>
+        </div>
+        <button id="btnQuizClose" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors" aria-label="關閉測驗">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="quizBody" class="p-5 overflow-y-auto flex-1">
+        <!-- Quiz content injected by JS -->
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+        <span id="quizProgress" class="text-xs font-medium text-slate-500">第 1 / 5 題</span>
+        <div class="flex items-center gap-2">
+          <button id="btnQuizNext" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">下一題</button>
         </div>
       </div>
-
-      <div id="canvasWrapper" class="relative w-full h-[380px] sm:h-[440px] bg-white cursor-crosshair">
-        <canvas id="geoCanvas" class="w-full h-full block"></canvas>
-        <div id="collinearWarning" class="hidden absolute inset-x-4 top-3 bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 rounded-lg text-xs font-medium pointer-events-none">三點共線（面積為 0）| Collinear points (Area = 0).</div>
-      </div>
-
-      <div id="visualOptionsBar" class="px-3 py-2 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2.5 text-xs"></div>
-    </div>
-
-    <div class="bg-white rounded-xl border border-slate-200 p-3">
-      <div class="flex items-center justify-between mb-2">
-        <span id="coordBarTitle" class="text-xs font-semibold text-slate-700">頂點坐標 Vertex Coordinates</span>
-        <span id="areaReadout" class="text-xs font-medium text-slate-500"></span>
-      </div>
-      <div class="grid grid-cols-3 gap-2 text-xs font-mono">
-        <div class="bg-slate-50 rounded-lg p-1.5 border border-slate-200 flex items-center gap-1"><b class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center shrink-0">A</b>(<input id="ax" type="number" step="0.5" min="-9" max="9" class="w-full min-w-0 text-center bg-white border rounded px-0.5"/>,<input id="ay" type="number" step="0.5" min="-7" max="7" class="w-full min-w-0 text-center bg-white border rounded px-0.5"/>)</div>
-        <div class="bg-slate-50 rounded-lg p-1.5 border border-slate-200 flex items-center gap-1"><b class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center shrink-0">B</b>(<input id="bx" type="number" step="0.5" min="-9" max="9" class="w-full min-w-0 text-center bg-white border rounded px-0.5"/>,<input id="by" type="number" step="0.5" min="-7" max="7" class="w-full min-w-0 text-center bg-white border rounded px-0.5"/>)</div>
-        <div class="bg-slate-50 rounded-lg p-1.5 border border-slate-200 flex items-center gap-1"><b class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] flex items-center justify-center shrink-0">C</b>(<input id="cx" type="number" step="0.5" min="-9" max="9" class="w-full min-w-0 text-center bg-white border rounded px-0.5"/>,<input id="cy" type="number" step="0.5" min="-7" max="7" class="w-full min-w-0 text-center bg-white border rounded px-0.5"/>)</div>
-      </div>
-    </div>
-  </section>
-
-  <aside class="lg:col-span-5">
-    <div id="infoPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col gap-3.5"></div>
-  </aside>
-</main>
-
-<div id="quizModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
-    <div class="px-4 py-3 border-b bg-slate-50 flex items-center justify-between">
-      <h2 id="quizModalTitle" class="text-sm font-bold">四心概念隨堂測驗 Triangle Centres Quiz</h2>
-      <button id="btnQuizClose" class="px-2 py-1 text-slate-500 hover:bg-slate-200 rounded">✕</button>
-    </div>
-    <div id="quizBody" class="p-4 overflow-y-auto flex-1"></div>
-    <div class="px-4 py-2.5 border-t bg-slate-50 flex items-center justify-between">
-      <span id="quizProgress" class="text-xs text-slate-500"></span>
-      <button id="btnQuizNext" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">下一題 Next</button>
     </div>
   </div>
-</div>
 
-<script>
-const PRESETS = {
-  acute:       { A:{x:-1,y:5},   B:{x:-5,y:-3},    C:{x:5,y:-2} },
-  right:       { A:{x:-4,y:4},   B:{x:-4,y:-3},    C:{x:5,y:-3} },
-  obtuse:      { A:{x:-5,y:4},   B:{x:-2,y:-3},    C:{x:5,y:-3} },
-  equilateral: { A:{x:0,y:4.5},  B:{x:-4.5,y:-3.29}, C:{x:4.5,y:-3.29} }
-};
-const state = {
-  lang:'bi', mode:'centroid',
-  vertices:{ A:{...PRESETS.acute.A}, B:{...PRESETS.acute.B}, C:{...PRESETS.acute.C} },
-  snapToGrid:true, dragging:null, hovered:null,
-  centroidPartition:'none', showIncircle:true, showCircumcircle:true, showAltitudeExtensions:true,
-  allLayers:{ G:true, I:true, O:true, H:true, euler:true }
-};
-const L = (z,e) => state.lang==='zh'?z:state.lang==='en'?e:`${z} <span class="text-slate-500 font-normal">(${e})</span>`;
-const Lp = (z,e) => state.lang==='zh'?z:state.lang==='en'?e:`${z} ${e}`;
-const fmt = (n,d=2) => (n==null||Number.isNaN(n))?'--':String(Math.round(n*10**d)/10**d||0);
-const fmtC = p => p?`(${fmt(p.x)}, ${fmt(p.y)})`:'(--, --)';
-const dist = (p,q) => Math.hypot(p.x-q.x,p.y-q.y);
-const mid = (p,q) => ({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
-const foot = (P,A,B) => {
-  const dx=B.x-A.x, dy=B.y-A.y, l=dx*dx+dy*dy;
-  if(l<1e-9) return {x:A.x,y:A.y,t:0};
-  const t=((P.x-A.x)*dx+(P.y-A.y)*dy)/l;
-  return {x:A.x+t*dx,y:A.y+t*dy,t};
-};
-const slopeInfo = (p1,p2) => {
-  const dx=p2.x-p1.x, dy=p2.y-p1.y;
-  if(Math.abs(dx)<1e-6) return {v:1,h:0,val:null,text:Lp('鉛垂','Vert')};
-  if(Math.abs(dy)<1e-6) return {v:0,h:1,val:0,text:'0'};
-  return {v:0,h:0,val:dy/dx,text:fmt(dy/dx,2)};
-};
+  <script>
+    // =========================================================
+    // State & Configuration
+    // =========================================================
+    const PRESETS = {
+      acute:       { A: { x: -1, y: 5 },  B: { x: -5, y: -3 }, C: { x: 5, y: -2 } },
+      right:       { A: { x: -4, y: 4 },  B: { x: -4, y: -3 }, C: { x: 5, y: -3 } },
+      obtuse:      { A: { x: -5, y: 4 },  B: { x: -2, y: -3 }, C: { x: 5, y: -3 } },
+      equilateral: { A: { x: 0,  y: 4.5 }, B: { x: -4.5, y: -3.29 }, C: { x: 4.5, y: -3.29 } }
+    };
 
-const canvas = document.getElementById('geoCanvas'), ctx = canvas.getContext('2d'), wrapper = document.getElementById('canvasWrapper');
-let view = {w:600,h:440,s:30,ox:300,oy:220};
-const toC = p => ({x:view.ox+p.x*view.s, y:view.oy-p.y*view.s});
-const toM = (cx,cy) => ({x:(cx-view.ox)/view.s, y:(view.oy-cy)/view.s});
 
-function resize() {
-  const r=wrapper.getBoundingClientRect(), dpr=devicePixelRatio||1;
-  view.w=r.width; view.h=r.height;
-  canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  view.s=Math.min(view.w/16,view.h/13); view.ox=view.w/2; view.oy=view.h/2;
-  render();
-}
+    function L(zh, en) {
+      if (state.lang === 'zh') return zh;
+      if (state.lang === 'en') return en;
+      return `${zh} <span class="text-slate-500 font-normal">(${en})</span>`;
+    }
+    function Lplain(zh, en) {
+      if (state.lang === 'zh') return zh;
+      if (state.lang === 'en') return en;
+      return `${zh} ${en}`;
+    }
 
-function compute() {
-  const {A,B,C}=state.vertices, a=dist(B,C), b=dist(A,C), c=dist(A,B);
-  const area=Math.abs((B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x))/2, col=area<0.05;
-  const Ma=mid(B,C), Mb=mid(A,C), Mc=mid(A,B), G={x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3};
-  let I=null,r=0,Ia=null,Ib=null,Ic=null,O=null,R=0,H=null,Ha=null,Hb=null,Hc=null,tt='acute',rv=null;
-  if(!col){
-    const p=a+b+c;
-    I={x:(a*A.x+b*B.x+c*C.x)/p,y:(a*A.y+b*B.y+c*C.y)/p}; r=2*area/p;
-    Ia=foot(I,B,C); Ib=foot(I,A,C); Ic=foot(I,A,B);
-    const D=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y));
-    const a2=A.x*A.x+A.y*A.y, b2=B.x*B.x+B.y*B.y, c2=C.x*C.x+C.y*C.y;
-    O={x:(a2*(B.y-C.y)+b2*(C.y-A.y)+c2*(A.y-B.y))/D, y:(a2*(C.x-B.x)+b2*(A.x-C.x)+c2*(B.x-A.x))/D}; R=dist(O,A);
-    H={x:A.x+B.x+C.x-2*O.x, y:A.y+B.y+C.y-2*O.y};
-    Ha=foot(A,B,C); Hb=foot(B,A,C); Hc=foot(C,A,B);
-    const dA=(B.x-A.x)*(C.x-A.x)+(B.y-A.y)*(C.y-A.y), dB=(A.x-B.x)*(C.x-B.x)+(A.y-B.y)*(C.y-B.y), dC=(A.x-C.x)*(B.x-C.x)+(A.y-C.y)*(B.y-C.y);
-    const eps=1e-3*Math.max(a*b,b*c,a*c);
-    if(Math.abs(dA)<eps){tt='right';rv='A'} else if(Math.abs(dB)<eps){tt='right';rv='B'} else if(Math.abs(dC)<eps){tt='right';rv='C'} else if(dA<0||dB<0||dC<0) tt='obtuse';
-  }
-  return {A,B,C,a,b,c,area,col,Ma,Mb,Mc,G,I,r,Ia,Ib,Ic,O,R,H,Ha,Hb,Hc,tt,rv};
-}
+    function applyStaticI18n() {
+      document.getElementById('appTitle').textContent = Lplain('三角形四心互動實驗室', 'Triangle Centres Lab');
+      document.getElementById('appSubtitle').textContent = state.lang === 'bi'
+        ? '拖曳頂點 A、B、C，即時觀察形心 (G)、內心 (I)、外心 (O)、垂心 (H) | Drag A, B, C to explore G, I, O, H'
+        : (state.lang === 'zh'
+          ? '拖曳頂點 A、B、C，即時觀察形心 (G)、內心 (I)、外心 (O)、垂心 (H) 的幾何性質與公式'
+          : 'Drag vertices A, B, C to explore Centroid (G), Incentre (I), Circumcentre (O), and Orthocentre (H)');
+      document.getElementById('btnQuizLabel').textContent = Lplain('測驗', 'Quiz');
+      document.getElementById('btnResetLabel').textContent = Lplain('重設', 'Reset');
+      document.getElementById('presetLabel').textContent = state.lang === 'bi' ? '預設 Preset：' : (state.lang === 'zh' ? '預設：' : 'Preset:');
+      document.getElementById('snapLabel').textContent = state.lang === 'bi' ? '貼齊格線 Snap' : (state.lang === 'zh' ? '貼齊整數格' : 'Snap to Grid');
+      document.getElementById('collinearText').textContent = state.lang === 'bi'
+        ? '三點共線（面積為 0），請拖曳頂點以形成三角形。Collinear points (Area = 0).'
+        : (state.lang === 'zh' ? '三點共線（面積為 0），請拖曳其中一個頂點以形成三角形。' : 'Collinear points (Area = 0). Drag a vertex to form a triangle.');
+      document.getElementById('dragHintText').textContent = state.lang === 'bi'
+        ? '拖曳頂點 A、B、C | Drag A, B, C'
+        : (state.lang === 'zh' ? '拖曳頂點 A、B、C 觀察變化' : 'Drag vertices A, B, C to explore');
+      document.getElementById('coordBarTitle').textContent = Lplain('頂點坐標', 'Vertex Coordinates');
+      document.getElementById('quizModalTitle').textContent = Lplain('四心概念隨堂測驗', 'Triangle Centres Quiz');
 
-function drawLine(p1,p2,color,w=1.5,dash=false){
-  const c1=toC(p1),c2=toC(p2); ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w;
-  if(dash) ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(c1.x,c1.y); ctx.lineTo(c2.x,c2.y); ctx.stroke(); ctx.restore();
-}
-function drawInf(p1,p2,color,w=1.2,dash=true){
-  const dx=p2.x-p1.x,dy=p2.y-p1.y,l=Math.hypot(dx,dy); if(l<1e-6) return;
-  drawLine({x:p1.x-dx/l*30,y:p1.y-dy/l*30},{x:p1.x+dx/l*30,y:p1.y+dy/l*30},color,w,dash);
-}
-function drawRA(v,p1,p2,col='#64748b',sz=8){
-  const cv=toC(v),c1=toC(p1),c2=toC(p2); let x1=c1.x-cv.x,y1=c1.y-cv.y,x2=c2.x-cv.x,y2=c2.y-cv.y;
-  const l1=Math.hypot(x1,y1),l2=Math.hypot(x2,y2); if(l1<1e-4||l2<1e-4) return;
-  x1=x1/l1*sz;y1=y1/l1*sz;x2=x2/l2*sz;y2=y2/l2*sz;
-  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.beginPath();
-  ctx.moveTo(cv.x+x1,cv.y+y1); ctx.lineTo(cv.x+x1+x2,cv.y+y1+y2); ctx.lineTo(cv.x+x2,cv.y+y2); ctx.stroke(); ctx.restore();
-}
-function fillPoly(pts,col){
-  ctx.save(); ctx.fillStyle=col; ctx.beginPath();
-  pts.forEach((p,i)=>{const c=toC(p); i?ctx.lineTo(c.x,c.y):ctx.moveTo(c.x,c.y);});
-  ctx.closePath(); ctx.fill(); ctx.restore();
-}
-function drawPt(p,lbl,col,rad=6,off={x:9,y:-9}){
-  const c=toC(p); ctx.save(); ctx.fillStyle=col; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(c.x,c.y,rad,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  if(lbl){ctx.font='bold 12px Inter,sans-serif';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3.5;ctx.strokeText(lbl,c.x+off.x,c.y+off.y);ctx.fillText(lbl,c.x+off.x,c.y+off.y);}
-  ctx.restore();
-}
-function drawGrid(){
-  ctx.save(); const x0=Math.floor(-view.ox/view.s),x1=Math.ceil((view.w-view.ox)/view.s),y0=Math.floor((view.oy-view.h)/view.s),y1=Math.ceil(view.oy/view.s);
-  ctx.strokeStyle='#f1f5f9'; ctx.lineWidth=1;
-  for(let x=x0;x<=x1;x++){const cx=view.ox+x*view.s;ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,view.h);ctx.stroke();}
-  for(let y=y0;y<=y1;y++){const cy=view.oy-y*view.s;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(view.w,cy);ctx.stroke();}
-  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.5; ctx.beginPath();
-  ctx.moveTo(0,view.oy);ctx.lineTo(view.w,view.oy);ctx.moveTo(view.ox,0);ctx.lineTo(view.ox,view.h);ctx.stroke();
-  ctx.fillStyle='#94a3b8'; ctx.font='10px Inter,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
-  for(let x=x0;x<=x1;x++) if(x&&x%2===0) ctx.fillText(x,view.ox+x*view.s,view.oy+4);
-  ctx.textAlign='right'; ctx.textBaseline='middle';
-  for(let y=y0;y<=y1;y++) if(y&&y%2===0) ctx.fillText(y,view.ox-5,view.oy-y*view.s);
-  ctx.restore();
-}
+      const tabLabels = {
+        centroid: Lplain('形心 G', 'Centroid G'),
+        incentre: Lplain('內心 I', 'Incentre I'),
+        circumcentre: Lplain('外心 O', 'Circumcentre O'),
+        orthocentre: Lplain('垂心 H', 'Orthocentre H'),
+        all: Lplain('四心同圖', 'All')
+      };
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        const span = tab.querySelector('span:last-child');
+        if (span && tabLabels[tab.dataset.mode]) span.textContent = tabLabels[tab.dataset.mode];
+      });
 
-function render(){
-  const g=compute(); ctx.clearRect(0,0,view.w,view.h); drawGrid();
-  const {A,B,C,Ma,Mb,Mc,G,I,r,Ia,Ib,Ic,O,R,H,Ha,Hb,Hc,col}=g;
-  if(!col && state.mode==='centroid'){
-    if(state.centroidPartition==='6'){
-      [[A,G,Mc,'rgba(99,102,241,.16)'],[B,G,Mc,'rgba(16,185,129,.16)'],[B,G,Ma,'rgba(245,158,11,.16)'],[C,G,Ma,'rgba(244,63,94,.16)'],[C,G,Mb,'rgba(14,165,233,.16)'],[A,G,Mb,'rgba(168,85,247,.16)']].forEach(t=>fillPoly([t[0],t[1],t[2]],t[3]));
-    } else if(state.centroidPartition==='3'){
-      fillPoly([G,B,C],'rgba(99,102,241,.16)'); fillPoly([G,A,C],'rgba(16,185,129,.16)'); fillPoly([G,A,B],'rgba(245,158,11,.16)');
-    } else fillPoly([A,B,C],'rgba(99,102,241,.06)');
-  } else if(!col) fillPoly([A,B,C],'rgba(51,65,85,.05)');
+      const presetLabels = {
+        acute: Lplain('銳角', 'Acute'),
+        right: Lplain('直角', 'Right'),
+        obtuse: Lplain('鈍角', 'Obtuse'),
+        equilateral: Lplain('等邊', 'Equilateral')
+      };
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (presetLabels[btn.dataset.preset]) btn.textContent = presetLabels[btn.dataset.preset];
+      });
+    }
 
-  if(!col){
-    const sG=state.mode==='centroid'||(state.mode==='all'&&state.allLayers.G);
-    const sI=state.mode==='incentre'||(state.mode==='all'&&state.allLayers.I);
-    const sO=state.mode==='circumcentre'||(state.mode==='all'&&state.allLayers.O);
-    const sH=state.mode==='orthocentre'||(state.mode==='all'&&state.allLayers.H);
-    if(sO&&O){
-      if(state.mode==='circumcentre'||state.showCircumcircle){const c=toC(O);ctx.save();ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(c.x,c.y,R*view.s,0,Math.PI*2);ctx.stroke();ctx.restore();}
-      if(state.mode==='circumcentre'){
-        drawInf(Ma,O,'rgba(245,158,11,.55)'); drawInf(Mb,O,'rgba(245,158,11,.55)'); drawInf(Mc,O,'rgba(245,158,11,.55)');
-        drawRA(Ma,B,O,'#d97706'); drawRA(Mb,C,O,'#d97706'); drawRA(Mc,A,O,'#d97706');
-        drawLine(O,A,'#f59e0b',1.4); drawLine(O,B,'#f59e0b',1.4); drawLine(O,C,'#f59e0b',1.4);
+    const state = {
+      lang: 'bi', // 'bi' | 'zh' | 'en'
+      mode: 'centroid', // 'centroid' | 'incentre' | 'circumcentre' | 'orthocentre' | 'all'
+      vertices: {
+        A: { ...PRESETS.acute.A },
+        B: { ...PRESETS.acute.B },
+        C: { ...PRESETS.acute.C }
+      },
+      snapToGrid: true,
+      dragging: null, // 'A' | 'B' | 'C' | null
+      hovered: null,
+      // Visual toggles
+      centroidPartition: 'none', // 'none' | '6' | '3'
+      showIncircle: true,
+      showCircumcircle: true,
+      showAltitudeExtensions: true,
+      allLayers: {
+        G: true,
+        I: true,
+        O: true,
+        H: true,
+        euler: true
+      }
+    };
+
+    // Canvas & Coordinate Transform
+    const canvas = document.getElementById('geoCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvasWrapper');
+
+    let view = {
+      width: 600,
+      height: 440,
+      scale: 30, // pixels per math unit
+      originX: 300,
+      originY: 220
+    };
+
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      view.width = rect.width;
+      view.height = rect.height;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Fit roughly [-8, 8] horizontally and [-6.5, 6.5] vertically
+      view.scale = Math.min(view.width / 16, view.height / 13);
+      view.originX = view.width / 2;
+      view.originY = view.height / 2;
+      render();
+    }
+
+    function toCanvas(pt) {
+      return {
+        x: view.originX + pt.x * view.scale,
+        y: view.originY - pt.y * view.scale
+      };
+    }
+
+    function toMath(cx, cy) {
+      return {
+        x: (cx - view.originX) / view.scale,
+        y: (view.originY - cy) / view.scale
+      };
+    }
+
+    // =========================================================
+    // Geometry Calculations
+    // =========================================================
+    function dist(p, q) {
+      return Math.hypot(p.x - q.x, p.y - q.y);
+    }
+
+    function midpoint(p, q) {
+      return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    }
+
+    function footOfPerpendicular(P, A, B) {
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-9) return { x: A.x, y: A.y };
+      const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / lenSq;
+      return { x: A.x + t * dx, y: A.y + t * dy, t };
+    }
+
+    function computeGeometry() {
+      const { A, B, C } = state.vertices;
+      const a = dist(B, C);
+      const b = dist(A, C);
+      const c = dist(A, B);
+
+      // Signed area * 2
+      const cross = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+      const area = Math.abs(cross) / 2;
+      const collinear = area < 0.05;
+
+      // Midpoints
+      const Ma = midpoint(B, C);
+      const Mb = midpoint(A, C);
+      const Mc = midpoint(A, B);
+
+      // Centroid G
+      const G = {
+        x: (A.x + B.x + C.x) / 3,
+        y: (A.y + B.y + C.y) / 3
+      };
+
+      let I = null, r = 0, Ia = null, Ib = null, Ic = null;
+      let O = null, R = 0;
+      let H = null, Ha = null, Hb = null, Hc = null;
+      let triType = 'acute'; // 'acute' | 'right' | 'obtuse'
+      let rightVertex = null;
+
+      if (!collinear) {
+        // Incentre I
+        const peri = a + b + c;
+        I = {
+          x: (a * A.x + b * B.x + c * C.x) / peri,
+          y: (a * A.y + b * B.y + c * C.y) / peri
+        };
+        r = (2 * area) / peri;
+        Ia = footOfPerpendicular(I, B, C);
+        Ib = footOfPerpendicular(I, A, C);
+        Ic = footOfPerpendicular(I, A, B);
+
+        // Circumcentre O
+        const D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+        const a2 = A.x * A.x + A.y * A.y;
+        const b2 = B.x * B.x + B.y * B.y;
+        const c2 = C.x * C.x + C.y * C.y;
+        O = {
+          x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / D,
+          y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / D
+        };
+        R = dist(O, A);
+
+        // Orthocentre H = A + B + C - 2*O
+        H = {
+          x: A.x + B.x + C.x - 2 * O.x,
+          y: A.y + B.y + C.y - 2 * O.y
+        };
+        Ha = footOfPerpendicular(A, B, C);
+        Hb = footOfPerpendicular(B, A, C);
+        Hc = footOfPerpendicular(C, A, B);
+
+        // Triangle type via dot products at each vertex
+        const dotA = (B.x - A.x) * (C.x - A.x) + (B.y - A.y) * (C.y - A.y);
+        const dotB = (A.x - B.x) * (C.x - B.x) + (A.y - B.y) * (C.y - B.y);
+        const dotC = (A.x - C.x) * (B.x - C.x) + (A.y - C.y) * (B.y - C.y);
+        const eps = 1e-3 * Math.max(a * b, b * c, a * c);
+
+        if (Math.abs(dotA) < eps) { triType = 'right'; rightVertex = 'A'; }
+        else if (Math.abs(dotB) < eps) { triType = 'right'; rightVertex = 'B'; }
+        else if (Math.abs(dotC) < eps) { triType = 'right'; rightVertex = 'C'; }
+        else if (dotA < 0 || dotB < 0 || dotC < 0) { triType = 'obtuse'; }
+        else { triType = 'acute'; }
+      }
+
+      return {
+        A, B, C, a, b, c, area, collinear,
+        Ma, Mb, Mc,
+        G, I, r, Ia, Ib, Ic,
+        O, R, H, Ha, Hb, Hc,
+        triType, rightVertex
+      };
+    }
+
+    function fmt(n, decimals = 2) {
+      if (n === null || n === undefined || Number.isNaN(n)) return '--';
+      const rounded = Math.round(n * Math.pow(10, decimals)) / Math.pow(10, decimals);
+      return Object.is(rounded, -0) ? '0' : String(rounded);
+    }
+
+    function fmtCoord(p) {
+      if (!p) return '(--, --)';
+      return `(${fmt(p.x)}, ${fmt(p.y)})`;
+    }
+
+    // =========================================================
+    // Canvas Drawing Helpers
+    // =========================================================
+    function drawGrid() {
+      ctx.save();
+      ctx.lineWidth = 1;
+
+      const xMin = Math.floor(-view.originX / view.scale);
+      const xMax = Math.ceil((view.width - view.originX) / view.scale);
+      const yMin = Math.floor((view.originY - view.height) / view.scale);
+      const yMax = Math.ceil(view.originY / view.scale);
+
+      // Minor gridlines
+      ctx.strokeStyle = '#f1f5f9';
+      for (let x = xMin; x <= xMax; x++) {
+        const cx = view.originX + x * view.scale;
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, view.height);
+        ctx.stroke();
+      }
+      for (let y = yMin; y <= yMax; y++) {
+        const cy = view.originY - y * view.scale;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(view.width, cy);
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, view.originY);
+      ctx.lineTo(view.width, view.originY);
+      ctx.moveTo(view.originX, 0);
+      ctx.lineTo(view.originX, view.height);
+      ctx.stroke();
+
+      // Axis ticks & numbers
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let x = xMin; x <= xMax; x++) {
+        if (x === 0 || x % 2 !== 0) continue;
+        const cx = view.originX + x * view.scale;
+        ctx.fillText(String(x), cx, view.originY + 4);
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let y = yMin; y <= yMax; y++) {
+        if (y === 0 || y % 2 !== 0) continue;
+        const cy = view.originY - y * view.scale;
+        ctx.fillText(String(y), view.originX - 5, cy);
+      }
+      ctx.fillText('0', view.originX - 5, view.originY + 10);
+      ctx.restore();
+    }
+
+    function drawLine(p1, p2, color, width = 1.5, dashed = false) {
+      const c1 = toCanvas(p1);
+      const c2 = toCanvas(p2);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(c1.x, c1.y);
+      ctx.lineTo(c2.x, c2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawInfiniteLine(p1, p2, color, width = 1.2, dashed = true) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-6) return;
+      const ux = dx / len;
+      const uy = dy / len;
+      const ext = 30;
+      drawLine(
+        { x: p1.x - ux * ext, y: p1.y - uy * ext },
+        { x: p1.x + ux * ext, y: p1.y + uy * ext },
+        color,
+        width,
+        dashed
+      );
+    }
+
+    function drawRightAngle(vertex, dir1Pt, dir2Pt, color = '#64748b', size = 10) {
+      const v = toCanvas(vertex);
+      const p1 = toCanvas(dir1Pt);
+      const p2 = toCanvas(dir2Pt);
+      let u1x = p1.x - v.x, u1y = p1.y - v.y;
+      let u2x = p2.x - v.x, u2y = p2.y - v.y;
+      const l1 = Math.hypot(u1x, u1y);
+      const l2 = Math.hypot(u2x, u2y);
+      if (l1 < 1e-4 || l2 < 1e-4) return;
+      u1x = (u1x / l1) * size; u1y = (u1y / l1) * size;
+      u2x = (u2x / l2) * size; u2y = (u2y / l2) * size;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(v.x + u1x, v.y + u1y);
+      ctx.lineTo(v.x + u1x + u2x, v.y + u1y + u2y);
+      ctx.lineTo(v.x + u2x, v.y + u2y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function fillPoly(pts, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const cp = toCanvas(p);
+        if (idx === 0) ctx.moveTo(cp.x, cp.y);
+        else ctx.lineTo(cp.x, cp.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPoint(p, label, fill, radius = 6, labelOffset = { x: 10, y: -10 }) {
+      const cp = toCanvas(p);
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cp.x, cp.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (label) {
+        ctx.font = 'bold 13px Inter, Noto Sans TC, sans-serif';
+        ctx.fillStyle = fill;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        // Slight white halo for readability
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(label, cp.x + labelOffset.x, cp.y + labelOffset.y);
+        ctx.fillText(label, cp.x + labelOffset.x, cp.y + labelOffset.y);
+      }
+      ctx.restore();
+    }
+
+    function drawMidpointTick(p1, p2, color = '#6366f1', ticks = 1) {
+      const m = toCanvas(midpoint(p1, p2));
+      const c1 = toCanvas(p1);
+      const c2 = toCanvas(p2);
+      const dx = c2.x - c1.x;
+      const dy = c2.y - c1.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-4) return;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const ux = dx / len;
+      const uy = dy / len;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      const spacing = 4;
+      const startOffset = -((ticks - 1) * spacing) / 2;
+      for (let i = 0; i < ticks; i++) {
+        const off = startOffset + i * spacing;
+        const cx = m.x + ux * off;
+        const cy = m.y + uy * off;
+        ctx.beginPath();
+        ctx.moveTo(cx - nx * 5, cy - ny * 5);
+        ctx.lineTo(cx + nx * 5, cy + ny * 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================
+    // Main Render
+    // =========================================================
+    function render() {
+      const geo = computeGeometry();
+      ctx.clearRect(0, 0, view.width, view.height);
+      drawGrid();
+
+      const { A, B, C, Ma, Mb, Mc, G, I, r, Ia, Ib, Ic, O, R, H, Ha, Hb, Hc, collinear } = geo;
+
+      // Area partitions for Centroid
+      if (!collinear && state.mode === 'centroid') {
+        if (state.centroidPartition === '6') {
+          const colors6 = [
+            'rgba(99,102,241,0.16)', 'rgba(16,185,129,0.16)',
+            'rgba(245,158,11,0.16)', 'rgba(244,63,94,0.16)',
+            'rgba(14,165,233,0.16)', 'rgba(168,85,247,0.16)'
+          ];
+          fillPoly([A, G, Mc], colors6[0]);
+          fillPoly([B, G, Mc], colors6[1]);
+          fillPoly([B, G, Ma], colors6[2]);
+          fillPoly([C, G, Ma], colors6[3]);
+          fillPoly([C, G, Mb], colors6[4]);
+          fillPoly([A, G, Mb], colors6[5]);
+        } else if (state.centroidPartition === '3') {
+          fillPoly([G, B, C], 'rgba(99,102,241,0.16)');
+          fillPoly([G, A, C], 'rgba(16,185,129,0.16)');
+          fillPoly([G, A, B], 'rgba(245,158,11,0.16)');
+        } else {
+          fillPoly([A, B, C], 'rgba(99,102,241,0.06)');
+        }
+      } else if (!collinear) {
+        fillPoly([A, B, C], 'rgba(51,65,85,0.05)');
+      }
+
+      // Draw Mode-Specific Constructions
+      if (!collinear) {
+        const showG = state.mode === 'centroid' || (state.mode === 'all' && state.allLayers.G);
+        const showI = state.mode === 'incentre' || (state.mode === 'all' && state.allLayers.I);
+        const showO = state.mode === 'circumcentre' || (state.mode === 'all' && state.allLayers.O);
+        const showH = state.mode === 'orthocentre' || (state.mode === 'all' && state.allLayers.H);
+
+        // 1. Circumcentre O
+        if (showO && O) {
+          if (state.mode === 'circumcentre' || state.showCircumcircle) {
+            const cO = toCanvas(O);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cO.x, cO.y, R * view.scale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (state.mode === 'circumcentre') {
+            // Perpendicular bisectors
+            drawInfiniteLine(Ma, O, 'rgba(245, 158, 11, 0.55)', 1.3, true);
+            drawInfiniteLine(Mb, O, 'rgba(245, 158, 11, 0.55)', 1.3, true);
+            drawInfiniteLine(Mc, O, 'rgba(245, 158, 11, 0.55)', 1.3, true);
+            drawRightAngle(Ma, B, O, '#d97706', 8);
+            drawRightAngle(Mb, C, O, '#d97706', 8);
+            drawRightAngle(Mc, A, O, '#d97706', 8);
+            // Equal radii to vertices
+            drawLine(O, A, '#f59e0b', 1.4, false);
+            drawLine(O, B, '#f59e0b', 1.4, false);
+            drawLine(O, C, '#f59e0b', 1.4, false);
+          }
+        }
+
+        // 2. Incentre I
+        if (showI && I) {
+          if (state.mode === 'incentre' || state.showIncircle) {
+            const cI = toCanvas(I);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.06)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(cI.x, cI.y, r * view.scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (state.mode === 'incentre') {
+            // Angle bisectors
+            drawLine(A, I, '#10b981', 1.5, true);
+            drawLine(B, I, '#10b981', 1.5, true);
+            drawLine(C, I, '#10b981', 1.5, true);
+            // Radii to sides
+            drawLine(I, Ia, '#059669', 1.5, false);
+            drawLine(I, Ib, '#059669', 1.5, false);
+            drawLine(I, Ic, '#059669', 1.5, false);
+            drawRightAngle(Ia, B, I, '#059669', 8);
+            drawRightAngle(Ib, C, I, '#059669', 8);
+            drawRightAngle(Ic, A, I, '#059669', 8);
+          }
+        }
+
+        // 3. Centroid G
+        if (showG) {
+          if (state.mode === 'centroid') {
+            drawLine(A, Ma, '#6366f1', 1.7, false);
+            drawLine(B, Mb, '#6366f1', 1.7, false);
+            drawLine(C, Mc, '#6366f1', 1.7, false);
+            drawMidpointTick(B, Ma, '#6366f1', 1);
+            drawMidpointTick(Ma, C, '#6366f1', 1);
+            drawMidpointTick(A, Mb, '#6366f1', 2);
+            drawMidpointTick(Mb, C, '#6366f1', 2);
+            drawMidpointTick(A, Mc, '#6366f1', 3);
+            drawMidpointTick(Mc, B, '#6366f1', 3);
+            drawPoint(Ma, 'Mₐ', '#6366f1', 4, { x: 6, y: 8 });
+            drawPoint(Mb, 'Mᵦ', '#6366f1', 4, { x: 6, y: 8 });
+            drawPoint(Mc, 'M_c', '#6366f1', 4, { x: -24, y: -8 });
+          } else {
+            drawLine(A, Ma, 'rgba(99,102,241,0.4)', 1.2, true);
+            drawLine(B, Mb, 'rgba(99,102,241,0.4)', 1.2, true);
+            drawLine(C, Mc, 'rgba(99,102,241,0.4)', 1.2, true);
+          }
+        }
+
+        // 4. Orthocentre H
+        if (showH && H) {
+          if (state.mode === 'orthocentre') {
+            // Side extensions if foot lies outside segment
+            if (state.showAltitudeExtensions) {
+              if (Ha.t < 0) drawLine(B, Ha, '#cbd5e1', 1.2, true);
+              if (Ha.t > 1) drawLine(C, Ha, '#cbd5e1', 1.2, true);
+              if (Hb.t < 0) drawLine(A, Hb, '#cbd5e1', 1.2, true);
+              if (Hb.t > 1) drawLine(C, Hb, '#cbd5e1', 1.2, true);
+              if (Hc.t < 0) drawLine(A, Hc, '#cbd5e1', 1.2, true);
+              if (Hc.t > 1) drawLine(B, Hc, '#cbd5e1', 1.2, true);
+
+              // Connect feet/vertices to H when H is outside
+              drawLine(A, H, 'rgba(244,63,94,0.4)', 1.2, true);
+              drawLine(B, H, 'rgba(244,63,94,0.4)', 1.2, true);
+              drawLine(C, H, 'rgba(244,63,94,0.4)', 1.2, true);
+            }
+            // Altitudes
+            drawLine(A, Ha, '#f43f5e', 1.7, false);
+            drawLine(B, Hb, '#f43f5e', 1.7, false);
+            drawLine(C, Hc, '#f43f5e', 1.7, false);
+
+            drawRightAngle(Ha, dist(Ha, B) > dist(Ha, C) ? B : C, A, '#e11d48', 8);
+            drawRightAngle(Hb, dist(Hb, A) > dist(Hb, C) ? A : C, B, '#e11d48', 8);
+            drawRightAngle(Hc, dist(Hc, A) > dist(Hc, B) ? A : B, C, '#e11d48', 8);
+          }
+        }
+
+        // 5. Euler Line in 'all' mode
+        if (state.mode === 'all' && state.allLayers.euler && O && H && dist(O, H) > 0.05) {
+          drawInfiniteLine(O, H, '#8b5cf6', 1.8, true);
+        }
+      }
+
+      // Draw Triangle Sides
+      drawLine(A, B, '#1e293b', 2.4, false);
+      drawLine(B, C, '#1e293b', 2.4, false);
+      drawLine(C, A, '#1e293b', 2.4, false);
+
+      // Draw Centers
+      if (!collinear) {
+        if (state.mode === 'centroid' || (state.mode === 'all' && state.allLayers.G)) {
+          drawPoint(G, `G ${fmtCoord(G)}`, '#4f46e5', 6.5, { x: 9, y: -9 });
+        }
+        if (state.mode === 'incentre' || (state.mode === 'all' && state.allLayers.I)) {
+          drawPoint(I, `I ${fmtCoord(I)}`, '#059669', 6.5, { x: 9, y: 11 });
+        }
+        if (state.mode === 'circumcentre' || (state.mode === 'all' && state.allLayers.O)) {
+          drawPoint(O, `O ${fmtCoord(O)}`, '#d97706', 6.5, { x: -12, y: -14 });
+        }
+        if (state.mode === 'orthocentre' || (state.mode === 'all' && state.allLayers.H)) {
+          drawPoint(H, `H ${fmtCoord(H)}`, '#e11d48', 6.5, { x: 9, y: -12 });
+        }
+      }
+
+      // Draw Draggable Vertices A, B, C
+      ['A', 'B', 'C'].forEach((key) => {
+        const pt = state.vertices[key];
+        const cp = toCanvas(pt);
+        const isHot = state.dragging === key || state.hovered === key;
+
+        ctx.save();
+        if (isHot) {
+          ctx.fillStyle = 'rgba(79, 70, 229, 0.18)';
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y, 15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = isHot ? '#4f46e5' : '#0f172a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Vertex label
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const offsetY = pt.y >= G.y ? -18 : 18;
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 4;
+        ctx.strokeText(key, cp.x, cp.y + offsetY);
+        ctx.fillText(key, cp.x, cp.y + offsetY);
+        ctx.restore();
+      });
+
+      updateReadouts(geo);
+    }
+
+    // =========================================================
+    // UI & Readout Updates
+    // =========================================================
+    function updateReadouts(geo) {
+      const { A, B, C, area, collinear, triType } = geo;
+
+      // Collinear warning
+      document.getElementById('collinearWarning').classList.toggle('hidden', !collinear);
+
+      // Area
+      document.getElementById('areaReadout').textContent = collinear
+        ? `${Lplain('面積', 'Area')} Δ = 0`
+        : `${Lplain('面積', 'Area')} Δ = ${fmt(area)}`;
+
+      // Triangle type badge
+      const badge = document.getElementById('triangleTypeBadge');
+      if (collinear) {
+        badge.textContent = Lplain('共線', 'Collinear');
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (triType === 'acute') {
+        badge.textContent = Lplain('銳角三角形', 'Acute △');
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (triType === 'right') {
+        badge.textContent = Lplain('直角三角形', 'Right △');
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+      } else {
+        badge.textContent = Lplain('鈍角三角形', 'Obtuse △');
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      // Sync coordinate inputs (only if not focused)
+      const map = { ax: A.x, ay: A.y, bx: B.x, by: B.y, cx: C.x, cy: C.y };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (document.activeElement !== el) el.value = fmt(val, 2);
+      });
+
+      renderInfoPanel(geo);
+    }
+
+    function renderVisualOptionsBar() {
+      const bar = document.getElementById('visualOptionsBar');
+      if (state.mode === 'centroid') {
+        bar.innerHTML = `
+          <span class="font-semibold text-slate-600">${Lplain('面積分割：', 'Area Partition:')}</span>
+          <button data-part="none" class="part-btn px-2.5 py-1 rounded-md border text-xs font-medium ${state.centroidPartition === 'none' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${Lplain('無', 'None')}</button>
+          <button data-part="6" class="part-btn px-2.5 py-1 rounded-md border text-xs font-medium ${state.centroidPartition === '6' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${Lplain('6 個等積小三角形', '6 Equal Areas')}</button>
+          <button data-part="3" class="part-btn px-2.5 py-1 rounded-md border text-xs font-medium ${state.centroidPartition === '3' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${Lplain('3 個等積三角形', '3 Equal Areas')}</button>
+        `;
+        bar.querySelectorAll('.part-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.centroidPartition = btn.dataset.part;
+            renderVisualOptionsBar();
+            render();
+          });
+        });
+      } else if (state.mode === 'incentre') {
+        bar.innerHTML = `
+          <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+            <input id="chkIncircle" type="checkbox" ${state.showIncircle ? 'checked' : ''} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>${Lplain('顯示內切圓與半徑', 'Show Incircle & Radius')} <span class="math">r</span></span>
+          </label>
+          <span class="text-slate-400">|</span>
+          <span class="text-slate-500">${Lplain('虛線：內角平分線｜實線：到三邊垂直距離', 'Dashed: Angle bisectors | Solid: Perpendicular distance')}</span>
+        `;
+        document.getElementById('chkIncircle').addEventListener('change', (e) => {
+          state.showIncircle = e.target.checked;
+          render();
+        });
+      } else if (state.mode === 'circumcentre') {
+        bar.innerHTML = `
+          <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+            <input id="chkCircumcircle" type="checkbox" ${state.showCircumcircle ? 'checked' : ''} class="rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+            <span>${Lplain('顯示外接圓與半徑', 'Show Circumcircle & Radius')} <span class="math">R</span></span>
+          </label>
+          <span class="text-slate-400">|</span>
+          <span class="text-slate-500">${Lplain('點擊「直角」或「鈍角」觀察 O 的位置', 'Try Right / Obtuse presets to see O move')}</span>
+        `;
+        document.getElementById('chkCircumcircle').addEventListener('change', (e) => {
+          state.showCircumcircle = e.target.checked;
+          render();
+        });
+      } else if (state.mode === 'orthocentre') {
+        bar.innerHTML = `
+          <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+            <input id="chkAltExt" type="checkbox" ${state.showAltitudeExtensions ? 'checked' : ''} class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+            <span>${Lplain('顯示高線及底邊延長線', 'Show Altitudes & Extensions')}</span>
+          </label>
+          <span class="text-slate-400">|</span>
+          <span class="text-slate-500">${Lplain('鈍角三角形時，H 在外部', 'Obtuse △: H lies outside')}</span>
+        `;
+        document.getElementById('chkAltExt').addEventListener('change', (e) => {
+          state.showAltitudeExtensions = e.target.checked;
+          render();
+        });
+      } else {
+        bar.innerHTML = `
+          <span class="font-semibold text-slate-600">${Lplain('顯示圖層：', 'Layers:')}</span>
+          ${[
+            { key: 'G', label: Lplain('形心 G', 'Centroid G'), color: 'text-indigo-600' },
+            { key: 'I', label: Lplain('內心 I', 'Incentre I'), color: 'text-emerald-600' },
+            { key: 'O', label: Lplain('外心 O', 'Circumcentre O'), color: 'text-amber-600' },
+            { key: 'H', label: Lplain('垂心 H', 'Orthocentre H'), color: 'text-rose-600' },
+            { key: 'euler', label: Lplain('歐拉線 (O-G-H)', 'Euler Line'), color: 'text-violet-600' }
+          ].map(item => `
+            <label class="inline-flex items-center gap-1 cursor-pointer ${item.color} font-medium">
+              <input type="checkbox" data-layer="${item.key}" ${state.allLayers[item.key] ? 'checked' : ''} class="layer-chk rounded border-slate-300" />
+              <span>${item.label}</span>
+            </label>
+          `).join('')}
+        `;
+        bar.querySelectorAll('.layer-chk').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            state.allLayers[e.target.dataset.layer] = e.target.checked;
+            render();
+          });
+        });
       }
     }
-    if(sI&&I){
-      if(state.mode==='incentre'||state.showIncircle){const c=toC(I);ctx.save();ctx.strokeStyle='rgba(16,185,129,.75)';ctx.fillStyle='rgba(16,185,129,.06)';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(c.x,c.y,r*view.s,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
-      if(state.mode==='incentre'){
-        drawLine(A,I,'#10b981',1.5,true); drawLine(B,I,'#10b981',1.5,true); drawLine(C,I,'#10b981',1.5,true);
-        drawLine(I,Ia,'#059669',1.5); drawLine(I,Ib,'#059669',1.5); drawLine(I,Ic,'#059669',1.5);
-        drawRA(Ia,B,I,'#059669'); drawRA(Ib,C,I,'#059669'); drawRA(Ic,A,I,'#059669');
+
+    function slopeInfo(p1, p2) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      if (Math.abs(dx) < 1e-6) return { vertical: true, horizontal: false, val: null, text: '鉛垂線 (未定義)' };
+      if (Math.abs(dy) < 1e-6) return { vertical: false, horizontal: true, val: 0, text: '0 (水平線)' };
+      const m = dy / dx;
+      return { vertical: false, horizontal: false, val: m, text: fmt(m, 2) };
+    }
+
+    function renderInfoPanel(geo) {
+      const panel = document.getElementById('infoPanel');
+      const { A, B, C, a, b, c, area, collinear, Ma, Mb, Mc, G, I, r, O, R, H, Ha, Hb, Hc, triType, rightVertex } = geo;
+
+      if (state.mode === 'centroid') {
+        const ag = dist(A, G), gma = dist(G, Ma);
+        const bg = dist(B, G), gmb = dist(G, Mb);
+        const cg = dist(C, G), gmc = dist(G, Mc);
+
+        panel.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold mb-1">1. ${Lplain('形心 / 重心', 'Centroid')} (G)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">${L('三條中線的交點', 'Intersection of the 3 medians')}</h2>
+            </div>
+            <div class="text-right bg-indigo-50/70 border border-indigo-100 rounded-xl px-3 py-1.5 shrink-0">
+              <div class="text-[10px] text-indigo-500 font-semibold">${Lplain('即時坐標', 'Coordinates')}</div>
+              <div class="text-sm font-bold font-mono text-indigo-700">G ${fmtCoord(G)}</div>
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-800">${Lplain('定義：', 'Definition:')}</strong>${L('三條中線（頂點到對邊中點的連線）的交點。', 'Intersection of the three medians (lines from each vertex to the midpoint of the opposite side).')}</p>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong class="text-slate-800">${Lplain('位置：', 'Location:')}</strong>${L('必定在三角形<strong>內部</strong>。', 'Always lies <strong>inside</strong> the triangle.')}</li>
+              <li><strong class="text-slate-800">${Lplain('2 : 1 比例：', '2 : 1 Ratio:')}</strong>${L('將每條中線分成 <strong>2 : 1</strong>（頂點到形心的距離是形心到對邊中點距離的 2 倍）。', 'Divides each median in a <strong>2 : 1</strong> ratio (vertex-to-G is twice G-to-midpoint).')}</li>
+              <li><strong class="text-slate-800">${Lplain('面積平分：', 'Equal Areas:')}</strong>${L('三條中線分成 <strong>6 個等積小三角形</strong>；形心與三頂點連線分成 <strong>3 個等積三角形</strong>。', '3 medians form <strong>6 equal-area triangles</strong>; connecting G to the 3 vertices forms <strong>3 equal-area triangles</strong>.')}</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+            <div class="text-xs font-bold text-slate-700">${L('坐標公式與即時計算', 'Coordinate Formula & Live Calculation')}</div>
+            <div class="text-xs sm:text-sm text-slate-700 overflow-x-auto py-1">
+              <span class="math">G</span> =
+              <span class="math-rm">(</span>
+              <span class="frac"><span><span class="math">x</span><sub>1</sub> + <span class="math">x</span><sub>2</sub> + <span class="math">x</span><sub>3</sub></span><span>3</span></span>,
+              <span class="frac"><span><span class="math">y</span><sub>1</sub> + <span class="math">y</span><sub>2</sub> + <span class="math">y</span><sub>3</sub></span><span>3</span></span>
+              <span class="math-rm">)</span>
+              =
+              <span class="math-rm">(</span>
+              <span class="frac"><span>${fmt(A.x)} + ${fmt(B.x)} + ${fmt(C.x)}</span><span>3</span></span>,
+              <span class="frac"><span>${fmt(A.y)} + ${fmt(B.y)} + ${fmt(C.y)}</span><span>3</span></span>
+              <span class="math-rm">)</span>
+              = <strong class="text-indigo-700 font-mono">${fmtCoord(G)}</strong>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50/50 rounded-xl p-3.5 border border-indigo-100 space-y-2">
+            <div class="text-xs font-bold text-indigo-900">${L('即時線段驗證', 'Live Segment Verification')}</div>
+            <div class="grid grid-cols-1 gap-1.5 text-xs font-mono text-slate-700">
+              <div class="flex justify-between"><span>AG : GMₐ = ${fmt(ag)} : ${fmt(gma)}</span><span class="font-bold text-indigo-700">= 2 : 1</span></div>
+              <div class="flex justify-between"><span>BG : GMᵦ = ${fmt(bg)} : ${fmt(gmb)}</span><span class="font-bold text-indigo-700">= 2 : 1</span></div>
+              <div class="flex justify-between"><span>CG : GM_c = ${fmt(cg)} : ${fmt(gmc)}</span><span class="font-bold text-indigo-700">= 2 : 1</span></div>
+              ${!collinear ? `<div class="pt-1 border-t border-indigo-100 flex justify-between font-sans"><span>${Lplain('6 等分面積', '1/6 Area')}: <strong>${fmt(area / 6)}</strong></span><span>${Lplain('3 等分面積', '1/3 Area')}: <strong>${fmt(area / 3)}</strong></span></div>` : ''}
+            </div>
+          </div>
+        `;
+      } else if (state.mode === 'incentre') {
+        const peri = a + b + c;
+        panel.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold mb-1">2. ${Lplain('內心', 'Incentre')} (I)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">${L('三條內角平分線的交點', 'Intersection of the 3 angle bisectors')}</h2>
+            </div>
+            <div class="text-right bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-1.5 shrink-0">
+              <div class="text-[10px] text-emerald-600 font-semibold">${Lplain('即時坐標', 'Coordinates')}</div>
+              <div class="text-sm font-bold font-mono text-emerald-700">I ${fmtCoord(I)}</div>
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-800">${Lplain('定義：', 'Definition:')}</strong>${L('三條內角平分線的交點。', 'Intersection of the three interior angle bisectors.')}</p>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong class="text-slate-800">${Lplain('位置：', 'Location:')}</strong>${L('必定在三角形<strong>內部</strong>。', 'Always lies <strong>inside</strong> the triangle.')}</li>
+              <li><strong class="text-slate-800">${Lplain('內切圓圓心：', 'Centre of Incircle:')}</strong>${L('到三條邊的垂直距離相等，該距離即為內切圓半徑 <span class="math">r</span>。', 'Equidistant from all 3 sides; this distance is the inradius <span class="math">r</span>.')}</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+            <div class="text-xs font-bold text-slate-700">${L('內切圓半徑公式與即時計算', 'Inradius Formula & Live Calculation')}</div>
+            <div class="text-xs sm:text-sm text-slate-700 py-1">
+              <span class="math">r</span> =
+              <span class="frac"><span>2Δ</span><span><span class="math">a</span> + <span class="math">b</span> + <span class="math">c</span></span></span>
+              =
+              <span class="frac"><span>2 × ${fmt(area)}</span><span>${fmt(a)} + ${fmt(b)} + ${fmt(c)}</span></span>
+              = <strong class="text-emerald-700 font-mono">${collinear ? '--' : fmt(r)}</strong>
+            </div>
+            <p class="text-[11px] text-slate-500">${L('其中 Δ 為面積，a, b, c 為三邊長。', 'Where Δ is the area and a, b, c are the side lengths.')}</p>
+          </div>
+
+          <div class="bg-emerald-50/50 rounded-xl p-3.5 border border-emerald-100 space-y-1.5 text-xs">
+            <div class="font-bold text-emerald-900">${L('即時邊長與半徑', 'Live Side Lengths & Inradius')}</div>
+            <div class="grid grid-cols-3 gap-2 font-mono text-slate-700 pt-1">
+              <div class="bg-white rounded-lg p-2 border border-emerald-100 text-center">
+                <div class="text-[10px] text-slate-400">a (BC)</div>
+                <div class="font-bold">${fmt(a)}</div>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-emerald-100 text-center">
+                <div class="text-[10px] text-slate-400">b (AC)</div>
+                <div class="font-bold">${fmt(b)}</div>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-emerald-100 text-center">
+                <div class="text-[10px] text-slate-400">c (AB)</div>
+                <div class="font-bold">${fmt(c)}</div>
+              </div>
+            </div>
+            <div class="pt-1 text-slate-600 font-mono">${Lplain('周長', 'Perimeter')} = ${fmt(peri)} | r = <strong class="text-emerald-700">${collinear ? '--' : fmt(r)}</strong></div>
+          </div>
+        `;
+      } else if (state.mode === 'circumcentre') {
+        const posText = collinear ? '--' : (
+          triType === 'acute' ? Lplain('三角形內部', 'Inside the triangle') :
+          (triType === 'right' ? Lplain('斜邊中點上', 'Midpoint of hypotenuse') : Lplain('三角形外部', 'Outside the triangle'))
+        );
+        panel.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-bold mb-1">3. ${Lplain('外心', 'Circumcentre')} (O)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">${L('三條垂直平分線的交點', 'Intersection of the 3 perpendicular bisectors')}</h2>
+            </div>
+            <div class="text-right bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-1.5 shrink-0">
+              <div class="text-[10px] text-amber-600 font-semibold">${Lplain('即時坐標', 'Coordinates')}</div>
+              <div class="text-sm font-bold font-mono text-amber-700">O ${fmtCoord(O)}</div>
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-800">${Lplain('定義：', 'Definition:')}</strong>${L('三條垂直平分線（中垂線）的交點。', 'Intersection of the three perpendicular bisectors.')}</p>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong class="text-slate-800">${Lplain('外接圓圓心：', 'Centre of Circumcircle:')}</strong>${L('到三個頂點的距離相等（<span class="math">OA = OB = OC = R</span>）。', 'Equidistant from all 3 vertices (<span class="math">OA = OB = OC = R</span>).')}</li>
+              <li><strong class="text-slate-800">${Lplain('位置隨形狀而變：', 'Position by Triangle Type:')}</strong>
+                <span class="block mt-1 text-xs space-y-0.5 text-slate-600">
+                  • ${L('銳角三角形：在<strong>內部</strong>', 'Acute △: <strong>Inside</strong>')}<br/>
+                  • ${L('直角三角形：在<strong>斜邊中點</strong>', 'Right △: <strong>Midpoint of hypotenuse</strong>')}<br/>
+                  • ${L('鈍角三角形：在<strong>外部</strong>', 'Obtuse △: <strong>Outside</strong>')}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-amber-50/60 rounded-xl p-3.5 border border-amber-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-bold text-amber-900">${Lplain('目前外心位置', 'Current Position')}</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold text-amber-800">${posText}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 font-mono text-xs text-slate-700 pt-1">
+              <div class="bg-white rounded-lg p-2 border border-amber-100 text-center">
+                <div class="text-[10px] text-slate-400">OA</div>
+                <div class="font-bold text-amber-700">${collinear ? '--' : fmt(dist(O, A))}</div>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-amber-100 text-center">
+                <div class="text-[10px] text-slate-400">OB</div>
+                <div class="font-bold text-amber-700">${collinear ? '--' : fmt(dist(O, B))}</div>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-amber-100 text-center">
+                <div class="text-[10px] text-slate-400">OC</div>
+                <div class="font-bold text-amber-700">${collinear ? '--' : fmt(dist(O, C))}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.mode === 'orthocentre') {
+        const posText = collinear ? '--' : (
+          triType === 'acute' ? Lplain('三角形內部', 'Inside the triangle') :
+          (triType === 'right' ? Lplain(`直角頂點 ${rightVertex} 上`, `At right-angle vertex ${rightVertex}`) : Lplain('三角形外部', 'Outside the triangle'))
+        );
+        const sBC = slopeInfo(B, C);
+        const sAltA = Ha ? slopeInfo(A, Ha) : { text: '--' };
+        const sAC = slopeInfo(A, C);
+        const sAltB = Hb ? slopeInfo(B, Hb) : { text: '--' };
+        const sAB = slopeInfo(A, B);
+        const sAltC = Hc ? slopeInfo(C, Hc) : { text: '--' };
+
+        function prodText(s1, s2) {
+          if (collinear) return '--';
+          if ((s1.vertical && s2.horizontal) || (s1.horizontal && s2.vertical)) return Lplain('鉛垂 ⊥ 水平', 'Vert ⊥ Horiz');
+          if (s1.val !== null && s2.val !== null) return fmt(s1.val * s2.val, 2);
+          return '--';
+        }
+
+        panel.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold mb-1">4. ${Lplain('垂心', 'Orthocentre')} (H)</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">${L('三條高線的交點', 'Intersection of the 3 altitudes')}</h2>
+            </div>
+            <div class="text-right bg-rose-50/70 border border-rose-100 rounded-xl px-3 py-1.5 shrink-0">
+              <div class="text-[10px] text-rose-600 font-semibold">${Lplain('即時坐標', 'Coordinates')}</div>
+              <div class="text-sm font-bold font-mono text-rose-700">H ${fmtCoord(H)}</div>
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-800">${Lplain('定義：', 'Definition:')}</strong>${L('三條高線（從頂點向對邊或其延長線所作的垂線）的交點。', 'Intersection of the three altitudes (perpendiculars from each vertex to the opposite side or its extension).')}</p>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong class="text-slate-800">${Lplain('位置隨形狀而變：', 'Position by Triangle Type:')}</strong>${L('銳角在<strong>內部</strong>、直角在<strong>直角頂點</strong>、鈍角在<strong>外部</strong>。', 'Acute: <strong>Inside</strong>; Right: <strong>Right-angle vertex</strong>; Obtuse: <strong>Outside</strong>.')}</li>
+              <li><strong class="text-slate-800">${Lplain('坐標幾何性質：', 'Coordinate Geometry:')}</strong>${L('高線與對應底邊互相垂直，因此斜率乘積為 <strong>−1</strong>。', 'Each altitude is perpendicular to its base, so the product of their slopes is <strong>−1</strong>.')}</li>
+            </ul>
+          </div>
+
+          <div class="bg-rose-50/60 rounded-xl p-3.5 border border-rose-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-bold text-rose-900">${Lplain('目前垂心位置', 'Current Position')}</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-rose-200 font-semibold text-rose-800">${posText}</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+            <div class="text-xs font-bold text-slate-700">${Lplain('即時斜率驗證', 'Live Slope Verification')} (<span class="math">m</span><sub>base</sub> × <span class="math">m</span><sub>alt</sub> = −1)</div>
+            <div class="space-y-1.5 text-[11px] font-mono text-slate-700">
+              <div class="bg-white p-2 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                <span>BC: ${sBC.text} | Alt A: ${sAltA.text}</span>
+                <span class="font-bold text-rose-600 shrink-0">${prodText(sBC, sAltA)}</span>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                <span>AC: ${sAC.text} | Alt B: ${sAltB.text}</span>
+                <span class="font-bold text-rose-600 shrink-0">${prodText(sAC, sAltB)}</span>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                <span>AB: ${sAB.text} | Alt C: ${sAltC.text}</span>
+                <span class="font-bold text-rose-600 shrink-0">${prodText(sAB, sAltC)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const og = (!collinear && O && G) ? dist(O, G) : 0;
+        const gh = (!collinear && G && H) ? dist(G, H) : 0;
+        panel.innerHTML = `
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[11px] font-bold mb-1">${Lplain('綜合比較・歐拉線', 'Comparison & Euler Line')}</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">${L('四心位置與關係總覽', 'Overview of All 4 Triangle Centres')}</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <div class="font-bold text-indigo-700">${Lplain('形心 G', 'Centroid G')}</div>
+              <div class="font-mono text-slate-800 mt-0.5">${fmtCoord(G)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${Lplain('必定在內部', 'Always inside')}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <div class="font-bold text-emerald-700">${Lplain('內心 I', 'Incentre I')}</div>
+              <div class="font-mono text-slate-800 mt-0.5">${fmtCoord(I)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${Lplain('必定在內部', 'Always inside')}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <div class="font-bold text-amber-700">${Lplain('外心 O', 'Circumcentre O')}</div>
+              <div class="font-mono text-slate-800 mt-0.5">${fmtCoord(O)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${triType === 'acute' ? Lplain('內部', 'Inside') : (triType === 'right' ? Lplain('斜邊中點', 'Hypotenuse mid') : Lplain('外部', 'Outside'))}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100">
+              <div class="font-bold text-rose-700">${Lplain('垂心 H', 'Orthocentre H')}</div>
+              <div class="font-mono text-slate-800 mt-0.5">${fmtCoord(H)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${triType === 'acute' ? Lplain('內部', 'Inside') : (triType === 'right' ? Lplain(`直角頂點 ${rightVertex}`, `Vertex ${rightVertex}`) : Lplain('外部', 'Outside'))}</div>
+            </div>
+          </div>
+
+          <div class="bg-violet-50/70 rounded-xl p-3.5 border border-violet-200 space-y-1.5 text-xs text-slate-700">
+            <div class="font-bold text-violet-900">${Lplain('歐拉線性質（紫色虛線）', 'Euler Line (Purple Dashed)')}</div>
+            <p class="leading-relaxed">${L('在非等邊三角形中，<strong>外心 O、形心 G、垂心 H</strong> 必定共線，且 <strong>OG : GH = 1 : 2</strong>。', 'In any non-equilateral triangle, <strong>O, G, and H</strong> are collinear with <strong>OG : GH = 1 : 2</strong>.')}</p>
+            <div class="font-mono pt-1 text-violet-800">
+              OG = ${fmt(og)}，GH = ${fmt(gh)} ${og > 0.01 ? `(1 : ${fmt(gh / og, 2)})` : Lplain('（四心重合！）', '(All 4 coincide!)')}
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-500 leading-relaxed">
+            ${L('小提示：切換至「等邊」預設，四心 G、I、O、H 會完全重合！', 'Tip: Switch to the Equilateral preset to see G, I, O, and H coincide!')}
+          </div>
+        `;
       }
     }
-    if(sG){
-      drawLine(A,Ma,state.mode==='centroid'?'#6366f1':'rgba(99,102,241,.4)',state.mode==='centroid'?1.7:1.2,state.mode!=='centroid');
-      drawLine(B,Mb,state.mode==='centroid'?'#6366f1':'rgba(99,102,241,.4)',state.mode==='centroid'?1.7:1.2,state.mode!=='centroid');
-      drawLine(C,Mc,state.mode==='centroid'?'#6366f1':'rgba(99,102,241,.4)',state.mode==='centroid'?1.7:1.2,state.mode!=='centroid');
-      if(state.mode==='centroid'){drawPt(Ma,'Mₐ','#6366f1',4,{x:6,y:10});drawPt(Mb,'Mᵦ','#6366f1',4,{x:6,y:10});drawPt(Mc,'Mc','#6366f1',4,{x:-22,y:-8});}
+
+    // =========================================================
+    // Pointer Interaction (Mouse & Touch)
+    // =========================================================
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
     }
-    if(sH&&H&&state.mode==='orthocentre'){
-      if(state.showAltitudeExtensions){
-        if(Ha.t<0) drawLine(B,Ha,'#cbd5e1',1.2,true); if(Ha.t>1) drawLine(C,Ha,'#cbd5e1',1.2,true);
-        if(Hb.t<0) drawLine(A,Hb,'#cbd5e1',1.2,true); if(Hb.t>1) drawLine(C,Hb,'#cbd5e1',1.2,true);
-        if(Hc.t<0) drawLine(A,Hc,'#cbd5e1',1.2,true); if(Hc.t>1) drawLine(B,Hc,'#cbd5e1',1.2,true);
-        drawLine(A,H,'rgba(244,63,94,.4)',1.2,true); drawLine(B,H,'rgba(244,63,94,.4)',1.2,true); drawLine(C,H,'rgba(244,63,94,.4)',1.2,true);
+
+    function findVertexNear(cx, cy) {
+      const hitRadius = 20;
+      for (const key of ['A', 'B', 'C']) {
+        const cp = toCanvas(state.vertices[key]);
+        if (Math.hypot(cp.x - cx, cp.y - cy) <= hitRadius) {
+          return key;
+        }
       }
-      drawLine(A,Ha,'#f43f5e',1.7); drawLine(B,Hb,'#f43f5e',1.7); drawLine(C,Hc,'#f43f5e',1.7);
-      drawRA(Ha,dist(Ha,B)>dist(Ha,C)?B:C,A,'#e11d48');
-      drawRA(Hb,dist(Hb,A)>dist(Hb,C)?A:C,B,'#e11d48');
-      drawRA(Hc,dist(Hc,A)>dist(Hc,B)?A:B,C,'#e11d48');
+      return null;
     }
-    if(state.mode==='all'&&state.allLayers.euler&&O&&H&&dist(O,H)>0.05) drawInf(O,H,'#8b5cf6',1.8,true);
-  }
-  drawLine(A,B,'#1e293b',2.4); drawLine(B,C,'#1e293b',2.4); drawLine(C,A,'#1e293b',2.4);
-  if(!col){
-    if(state.mode==='centroid'||(state.mode==='all'&&state.allLayers.G)) drawPt(G,`G ${fmtC(G)}`,'#4f46e5',6.5,{x:9,y:-9});
-    if(state.mode==='incentre'||(state.mode==='all'&&state.allLayers.I)) drawPt(I,`I ${fmtC(I)}`,'#059669',6.5,{x:9,y:12});
-    if(state.mode==='circumcentre'||(state.mode==='all'&&state.allLayers.O)) drawPt(O,`O ${fmtC(O)}`,'#d97706',6.5,{x:-12,y:-14});
-    if(state.mode==='orthocentre'||(state.mode==='all'&&state.allLayers.H)) drawPt(H,`H ${fmtC(H)}`,'#e11d48',6.5,{x:9,y:-12});
-  }
-  ['A','B','C'].forEach(k=>{
-    const p=state.vertices[k], c=toC(p), hot=state.dragging===k||state.hovered===k;
-    ctx.save();
-    if(hot){ctx.fillStyle='rgba(79,70,229,.18)';ctx.beginPath();ctx.arc(c.x,c.y,15,0,Math.PI*2);ctx.fill();}
-    ctx.fillStyle=hot?'#4f46e5':'#0f172a'; ctx.strokeStyle='#fff'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(c.x,c.y,7.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.font='bold 14px Inter,sans-serif'; ctx.fillStyle='#0f172a'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    const oy=p.y>=G.y?-18:18; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineWidth=4;
-    ctx.strokeText(k,c.x,c.y+oy); ctx.fillText(k,c.x,c.y+oy); ctx.restore();
-  });
-  updateUI(g);
-}
 
-function applyI18n(){
-  document.getElementById('appTitle').textContent=Lp('三角形四心互動實驗室','Triangle Centres Lab');
-  document.getElementById('appSubtitle').textContent=state.lang==='bi'?'拖曳頂點 A、B、C | Drag A, B, C to explore G, I, O, H':state.lang==='zh'?'拖曳頂點 A、B、C，即時觀察形心 (G)、內心 (I)、外心 (O)、垂心 (H)':'Drag A, B, C to explore Centroid (G), Incentre (I), Circumcentre (O), Orthocentre (H)';
-  document.getElementById('btnQuizOpen').textContent=Lp('測驗','Quiz');
-  document.getElementById('btnReset').textContent=Lp('重設','Reset');
-  document.getElementById('presetLabel').textContent=Lp('預設','Preset')+':';
-  document.getElementById('snapLabel').textContent=Lp('貼齊格線','Snap');
-  document.getElementById('coordBarTitle').textContent=Lp('頂點坐標','Vertex Coordinates');
-  document.getElementById('quizModalTitle').textContent=Lp('四心概念隨堂測驗','Triangle Centres Quiz');
-  const tM={centroid:Lp('形心 G','Centroid G'),incentre:Lp('內心 I','Incentre I'),circumcentre:Lp('外心 O','Circumcentre O'),orthocentre:Lp('垂心 H','Orthocentre H'),all:Lp('四心同圖','All')};
-  document.querySelectorAll('.mode-tab').forEach(b=>b.textContent=tM[b.dataset.mode]);
-  const pM={acute:Lp('銳角','Acute'),right:Lp('直角','Right'),obtuse:Lp('鈍角','Obtuse'),equilateral:Lp('等邊','Equilateral')};
-  document.querySelectorAll('.preset-btn').forEach(b=>b.textContent=pM[b.dataset.preset]);
-}
+    canvas.addEventListener('pointerdown', (e) => {
+      const pos = getPointerPos(e);
+      const hit = findVertexNear(pos.x, pos.y);
+      if (hit) {
+        state.dragging = hit;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        render();
+      }
+    });
 
-function renderOptionsBar(){
-  const bar=document.getElementById('visualOptionsBar');
-  if(state.mode==='centroid'){
-    bar.innerHTML=`<b class="text-slate-600">${Lp('面積分割','Area Partition')}:</b>`+
-      ['none','6','3'].map(v=>`<button data-p="${v}" class="part-btn px-2 py-1 rounded border text-xs ${state.centroidPartition===v?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-600 border-slate-200'}">${v==='none'?Lp('無','None'):v==='6'?Lp('6 個等積小三角形','6 Equal Areas'):Lp('3 個等積三角形','3 Equal Areas')}</button>`).join('');
-    bar.querySelectorAll('.part-btn').forEach(b=>b.onclick=()=>{state.centroidPartition=b.dataset.p;renderOptionsBar();render();});
-  } else if(state.mode==='incentre'){
-    bar.innerHTML=`<label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkIn" type="checkbox" ${state.showIncircle?'checked':''}/> ${Lp('顯示內切圓與半徑 r','Show Incircle & r')}</label>`;
-    document.getElementById('chkIn').onchange=e=>{state.showIncircle=e.target.checked;render();};
-  } else if(state.mode==='circumcentre'){
-    bar.innerHTML=`<label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkCi" type="checkbox" ${state.showCircumcircle?'checked':''}/> ${Lp('顯示外接圓與半徑 R','Show Circumcircle & R')}</label>`;
-    document.getElementById('chkCi').onchange=e=>{state.showCircumcircle=e.target.checked;render();};
-  } else if(state.mode==='orthocentre'){
-    bar.innerHTML=`<label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="chkAlt" type="checkbox" ${state.showAltitudeExtensions?'checked':''}/> ${Lp('顯示高線及底邊延長線','Show Altitudes & Extensions')}</label>`;
-    document.getElementById('chkAlt').onchange=e=>{state.showAltitudeExtensions=e.target.checked;render();};
-  } else {
-    bar.innerHTML=[['G',Lp('形心 G','G')],['I',Lp('內心 I','I')],['O',Lp('外心 O','O')],['H',Lp('垂心 H','H')],['euler',Lp('歐拉線','Euler Line')]]
-      .map(([k,l])=>`<label class="inline-flex items-center gap-1 cursor-pointer font-medium"><input type="checkbox" data-l="${k}" class="l-chk" ${state.allLayers[k]?'checked':''}/>${l}</label>`).join('');
-    bar.querySelectorAll('.l-chk').forEach(c=>c.onchange=e=>{state.allLayers[e.target.dataset.l]=e.target.checked;render();});
-  }
-}
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(e);
+      if (state.dragging) {
+        let m = toMath(pos.x, pos.y);
+        if (state.snapToGrid) {
+          m.x = Math.round(m.x * 2) / 2;
+          m.y = Math.round(m.y * 2) / 2;
+        }
+        // Clamp inside visible bounds
+        m.x = Math.max(-9, Math.min(9, m.x));
+        m.y = Math.max(-7, Math.min(7, m.y));
+        state.vertices[state.dragging] = m;
+        render();
+      } else {
+        const hit = findVertexNear(pos.x, pos.y);
+        if (hit !== state.hovered) {
+          state.hovered = hit;
+          canvas.style.cursor = hit ? 'grab' : 'crosshair';
+          render();
+        }
+      }
+    });
 
-function updateUI(g){
-  const {A,B,C,a,b,c,area,col,Ma,Mb,Mc,G,I,r,O,H,Ha,Hb,Hc,tt,rv}=g;
-  document.getElementById('collinearWarning').classList.toggle('hidden',!col);
-  document.getElementById('areaReadout').textContent=`${Lp('面積','Area')} Δ = ${col?0:fmt(area)}`;
-  const badge=document.getElementById('triangleTypeBadge');
-  badge.textContent=col?Lp('共線','Collinear'):tt==='acute'?Lp('銳角三角形','Acute △'):tt==='right'?Lp('直角三角形','Right △'):Lp('鈍角三角形','Obtuse △');
-  Object.entries({ax:A.x,ay:A.y,bx:B.x,by:B.y,cx:C.x,cy:C.y}).forEach(([id,v])=>{const el=document.getElementById(id);if(document.activeElement!==el)el.value=fmt(v,2);});
+    function endDrag(e) {
+      if (state.dragging) {
+        state.dragging = null;
+        canvas.style.cursor = state.hovered ? 'grab' : 'crosshair';
+        render();
+      }
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
 
-  const p=document.getElementById('infoPanel');
-  if(state.mode==='centroid'){
-    p.innerHTML=`
-      <div class="flex justify-between items-start gap-2">
-        <div><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-bold">1. ${Lp('形心 / 重心','Centroid')} (G)</span><h2 class="text-base font-bold mt-1">${L('三條中線的交點','Intersection of 3 medians')}</h2></div>
-        <div class="bg-indigo-50 rounded-xl px-3 py-1.5 text-right font-mono text-sm font-bold text-indigo-700 shrink-0">G ${fmtC(G)}</div>
-      </div>
-      <ul class="text-xs sm:text-sm text-slate-600 list-disc pl-4 space-y-1.5">
-        <li><b>${Lp('位置','Location')}:</b> ${L('必定在三角形內部。','Always inside the triangle.')}</li>
-        <li><b>${Lp('2 : 1 比例','2 : 1 Ratio')}:</b> ${L('頂點到形心的距離是形心到對邊中點距離的 2 倍。','Vertex-to-G is twice G-to-midpoint.')}</li>
-        <li><b>${Lp('面積平分','Equal Areas')}:</b> ${L('三條中線分成 6 個等積小三角形；形心與三頂點連線分成 3 個等積三角形。','Divides △ into 6 equal areas (with medians) or 3 equal areas (to vertices).')}</li>
-      </ul>
-      <div class="bg-slate-50 rounded-xl p-3 border text-xs sm:text-sm overflow-x-auto">
-        <span class="math">G</span> = (<span class="frac"><span>${fmt(A.x)}+${fmt(B.x)}+${fmt(C.x)}</span><span>3</span></span>, <span class="frac"><span>${fmt(A.y)}+${fmt(B.y)}+${fmt(C.y)}</span><span>3</span></span>) = <b class="text-indigo-700 font-mono">${fmtC(G)}</b>
-      </div>
-      <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-100 text-xs font-mono space-y-1">
-        <div class="flex justify-between"><span>AG : GMₐ = ${fmt(dist(A,G))} : ${fmt(dist(G,Ma))}</span><b class="text-indigo-700">2 : 1</b></div>
-        <div class="flex justify-between"><span>BG : GMᵦ = ${fmt(dist(B,G))} : ${fmt(dist(G,Mb))}</span><b class="text-indigo-700">2 : 1</b></div>
-        <div class="flex justify-between"><span>CG : GMc = ${fmt(dist(C,G))} : ${fmt(dist(G,Mc))}</span><b class="text-indigo-700">2 : 1</b></div>
-      </div>`;
-  } else if(state.mode==='incentre'){
-    p.innerHTML=`
-      <div class="flex justify-between items-start gap-2">
-        <div><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">2. ${Lp('內心','Incentre')} (I)</span><h2 class="text-base font-bold mt-1">${L('三條內角平分線的交點','Intersection of 3 angle bisectors')}</h2></div>
-        <div class="bg-emerald-50 rounded-xl px-3 py-1.5 text-right font-mono text-sm font-bold text-emerald-700 shrink-0">I ${fmtC(I)}</div>
-      </div>
-      <ul class="text-xs sm:text-sm text-slate-600 list-disc pl-4 space-y-1.5">
-        <li><b>${Lp('位置','Location')}:</b> ${L('必定在三角形內部。','Always inside the triangle.')}</li>
-        <li><b>${Lp('內切圓圓心','Incircle Centre')}:</b> ${L('到三條邊的距離相等（半徑 r）。','Equidistant from all 3 sides (inradius r).')}</li>
-      </ul>
-      <div class="bg-slate-50 rounded-xl p-3 border text-xs sm:text-sm">
-        <span class="math">r</span> = <span class="frac"><span>2Δ</span><span>a+b+c</span></span> = <span class="frac"><span>2×${fmt(area)}</span><span>${fmt(a)}+${fmt(b)}+${fmt(c)}</span></span> = <b class="text-emerald-700 font-mono">${col?'--':fmt(r)}</b>
-      </div>
-      <div class="grid grid-cols-3 gap-2 text-xs font-mono text-center">
-        <div class="bg-emerald-50 p-2 rounded-lg">a=${fmt(a)}</div>
-        <div class="bg-emerald-50 p-2 rounded-lg">b=${fmt(b)}</div>
-        <div class="bg-emerald-50 p-2 rounded-lg">c=${fmt(c)}</div>
-      </div>`;
-  } else if(state.mode==='circumcentre'){
-    const pos=col?'--':tt==='acute'?Lp('內部','Inside'):tt==='right'?Lp('斜邊中點','Hypotenuse midpoint'):Lp('外部','Outside');
-    p.innerHTML=`
-      <div class="flex justify-between items-start gap-2">
-        <div><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-bold">3. ${Lp('外心','Circumcentre')} (O)</span><h2 class="text-base font-bold mt-1">${L('三條垂直平分線的交點','Intersection of 3 perpendicular bisectors')}</h2></div>
-        <div class="bg-amber-50 rounded-xl px-3 py-1.5 text-right font-mono text-sm font-bold text-amber-700 shrink-0">O ${fmtC(O)}</div>
-      </div>
-      <ul class="text-xs sm:text-sm text-slate-600 list-disc pl-4 space-y-1.5">
-        <li><b>${Lp('外接圓圓心','Circumcircle Centre')}:</b> ${L('到三頂點距離相等（OA = OB = OC = R）。','Equidistant from all 3 vertices.')}</li>
-        <li><b>${Lp('位置變化','Position')}:</b> ${L('銳角在內部、直角在斜邊中點、鈍角在外部。','Acute: inside; Right: hypotenuse midpoint; Obtuse: outside.')}</li>
-      </ul>
-      <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-200 text-xs space-y-2">
-        <div class="flex justify-between"><b>${Lp('目前位置','Current Position')}</b><span class="font-semibold text-amber-800">${pos}</span></div>
-        <div class="grid grid-cols-3 gap-2 font-mono text-center">
-          <div class="bg-white p-1.5 rounded">OA=${col?'--':fmt(dist(O,A))}</div>
-          <div class="bg-white p-1.5 rounded">OB=${col?'--':fmt(dist(O,B))}</div>
-          <div class="bg-white p-1.5 rounded">OC=${col?'--':fmt(dist(O,C))}</div>
+    // =========================================================
+    // Controls Event Listeners
+    // =========================================================
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.mode = tab.dataset.mode;
+        document.querySelectorAll('.mode-tab').forEach(t => {
+          const active = t.dataset.mode === state.mode;
+          t.className = `mode-tab flex-1 min-w-[78px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 ${
+            active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+          }`;
+        });
+        renderVisualOptionsBar();
+        render();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        state.vertices = {
+          A: { ...p.A },
+          B: { ...p.B },
+          C: { ...p.C }
+        };
+        render();
+      });
+    });
+
+    document.getElementById('chkSnap').addEventListener('change', (e) => {
+      state.snapToGrid = e.target.checked;
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.vertices = {
+        A: { ...PRESETS.acute.A },
+        B: { ...PRESETS.acute.B },
+        C: { ...PRESETS.acute.C }
+      };
+      render();
+    });
+
+    // Coordinate input listeners
+    [
+      ['ax', 'A', 'x'], ['ay', 'A', 'y'],
+      ['bx', 'B', 'x'], ['by', 'B', 'y'],
+      ['cx', 'C', 'x'], ['cy', 'C', 'y']
+    ].forEach(([id, vKey, axis]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isNaN(val)) {
+          state.vertices[vKey][axis] = Math.max(-9, Math.min(9, val));
+          render();
+        }
+      });
+    });
+
+    // =========================================================
+    // Interactive Quiz
+    // =========================================================
+    const QUIZ_QUESTIONS = [
+      {
+        zh: '三角形的「形心 (G)」將每條中線分成什麼比例（頂點到形心 : 形心到對邊中點）？',
+        en: 'In what ratio does the Centroid (G) divide each median (vertex-to-G : G-to-midpoint)?',
+        options: ['1 : 1', '2 : 1', '3 : 1', '1 : 2'],
+        answer: 1,
+        exZh: '形心 G 將每條中線分成 2 : 1，頂點到 G 的距離是 G 到對邊中點距離的 2 倍。',
+        exEn: 'The Centroid G divides each median in a 2 : 1 ratio from vertex to midpoint.'
+      },
+      {
+        zh: '若一個三角形是「鈍角三角形」，下列哪兩心會落在三角形的外部？',
+        en: 'In an obtuse-angled triangle, which two centres lie outside the triangle?',
+        optionsZh: ['形心 (G) 與 內心 (I)', '內心 (I) 與 外心 (O)', '外心 (O) 與 垂心 (H)', '形心 (G) 與 垂心 (H)'],
+        optionsEn: ['Centroid (G) & Incentre (I)', 'Incentre (I) & Circumcentre (O)', 'Circumcentre (O) & Orthocentre (H)', 'Centroid (G) & Orthocentre (H)'],
+        answer: 2,
+        exZh: '形心與內心必定在三角形內部；鈍角三角形的外心 (O) 與垂心 (H) 則會落在外部。',
+        exEn: 'G and I are always inside; in an obtuse triangle, O and H lie outside.'
+      },
+      {
+        zh: '已知三角形三邊長為 3, 4, 5，面積 Δ = 6，其內切圓半徑 r 是多少？',
+        en: 'A triangle has side lengths 3, 4, 5 and area Δ = 6. What is its inradius r?',
+        options: ['1', '1.5', '2', '2.5'],
+        answer: 0,
+        exZh: '利用公式 r = 2Δ / (a + b + c) = (2 × 6) / (3 + 4 + 5) = 12 / 12 = 1。',
+        exEn: 'Using r = 2Δ / (a + b + c) = (2 × 6) / (3 + 4 + 5) = 12 / 12 = 1.'
+      },
+      {
+        zh: '在直角三角形中，外心 (O) 與垂心 (H) 分別位於何處？',
+        en: 'In a right-angled triangle, where are the Circumcentre (O) and Orthocentre (H) located?',
+        optionsZh: ['都在內部', 'O 在直角頂點，H 在斜邊中點', 'O 在斜邊中點，H 在直角頂點', '都在外部'],
+        optionsEn: ['Both inside', 'O at right-angle vertex, H at hypotenuse midpoint', 'O at hypotenuse midpoint, H at right-angle vertex', 'Both outside'],
+        answer: 2,
+        exZh: '直角三角形的外心在斜邊中點，垂心則剛好落在直角頂點上。',
+        exEn: 'In a right triangle, O is at the hypotenuse midpoint and H is at the right-angle vertex.'
+      },
+      {
+        zh: '在坐標幾何中，若底邊 AB 的斜率為 2/3，則從頂點 C 所作的高線斜率應為多少？',
+        en: 'In coordinate geometry, if side AB has slope 2/3, what is the slope of the altitude from C?',
+        options: ['2/3', '-2/3', '3/2', '-3/2'],
+        answer: 3,
+        exZh: '高線與對應底邊互相垂直，因此斜率乘積為 -1：(2/3) × (-3/2) = -1。',
+        exEn: 'The altitude is perpendicular to AB, so their slopes multiply to -1: (2/3) × (-3/2) = -1.'
+      }
+    ];
+
+    let quizState = { idx: 0, score: 0, answered: false };
+
+    function renderQuiz() {
+      const body = document.getElementById('quizBody');
+      const progress = document.getElementById('quizProgress');
+      const nextBtn = document.getElementById('btnQuizNext');
+
+      if (quizState.idx >= QUIZ_QUESTIONS.length) {
+        progress.textContent = Lplain('測驗完成', 'Completed');
+        nextBtn.classList.add('hidden');
+        body.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold">
+              ${quizState.score}/${QUIZ_QUESTIONS.length}
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">${Lplain(`測驗完成！答對 ${quizState.score} 題`, `Quiz Complete! Score: ${quizState.score}/${QUIZ_QUESTIONS.length}`)}</h3>
+            <p class="text-xs text-slate-500">${Lplain('回到畫布拖曳頂點，再次驗證幾何性質。', 'Return to the canvas to test these properties interactively.')}</p>
+            <button id="btnQuizRestart" class="mt-2 px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">${Lplain('重新測驗', 'Retry Quiz')}</button>
+          </div>
+        `;
+        document.getElementById('btnQuizRestart').addEventListener('click', () => {
+          quizState = { idx: 0, score: 0, answered: false };
+          renderQuiz();
+        });
+        return;
+      }
+
+      const item = QUIZ_QUESTIONS[quizState.idx];
+      progress.textContent = `${Lplain(`第 ${quizState.idx + 1} / ${QUIZ_QUESTIONS.length} 題`, `Question ${quizState.idx + 1} / ${QUIZ_QUESTIONS.length}`)}`;
+      nextBtn.classList.add('hidden');
+
+      const qText = state.lang === 'zh' ? item.zh : (state.lang === 'en' ? item.en : `${item.zh}<br/><span class="text-xs font-normal text-slate-500">${item.en}</span>`);
+      const opts = item.options
+        ? item.options
+        : item.optionsZh.map((z, i) => state.lang === 'zh' ? z : (state.lang === 'en' ? item.optionsEn[i] : `${z} <span class="text-slate-400">(${item.optionsEn[i]})</span>`));
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <p class="text-sm font-semibold text-slate-800 leading-relaxed">${qText}</p>
+          <div class="space-y-2" id="quizOptions">
+            ${opts.map((opt, i) => `
+              <button data-opt="${i}" class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition-colors">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
         </div>
-      </div>`;
-  } else if(state.mode==='orthocentre'){
-    const pos=col?'--':tt==='acute'?Lp('內部','Inside'):tt==='right'?Lp(`直角頂點 ${rv}`,`Vertex ${rv}`):Lp('外部','Outside');
-    const prod=(s1,s2)=>col?'--':(s1.v&&s2.h)||(s1.h&&s2.v)?Lp('鉛垂⊥水平','Vert⊥Horiz'):(s1.val!=null&&s2.val!=null)?fmt(s1.val*s2.val,2):'--';
-    const sBC=slopeInfo(B,C),sAA=Ha?slopeInfo(A,Ha):{text:'--'},sAC=slopeInfo(A,C),sAB=slopeInfo(A,B),sBB=Hb?slopeInfo(B,Hb):{text:'--'},sCC=Hc?slopeInfo(C,Hc):{text:'--'};
-    p.innerHTML=`
-      <div class="flex justify-between items-start gap-2">
-        <div><span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">4. ${Lp('垂心','Orthocentre')} (H)</span><h2 class="text-base font-bold mt-1">${L('三條高線的交點','Intersection of 3 altitudes')}</h2></div>
-        <div class="bg-rose-50 rounded-xl px-3 py-1.5 text-right font-mono text-sm font-bold text-rose-700 shrink-0">H ${fmtC(H)}</div>
-      </div>
-      <ul class="text-xs sm:text-sm text-slate-600 list-disc pl-4 space-y-1.5">
-        <li><b>${Lp('位置變化','Position')}:</b> ${L('銳角在內部、直角在直角頂點、鈍角在外部。','Acute: inside; Right: right-angle vertex; Obtuse: outside.')}</li>
-        <li><b>${Lp('斜率性質','Slope Property')}:</b> ${L('高線垂直於底邊，斜率乘積為 −1。','Altitude ⊥ base, slope product = −1.')}</li>
-      </ul>
-      <div class="bg-rose-50/70 rounded-xl p-3 border border-rose-200 flex justify-between text-xs"><b>${Lp('目前位置','Current Position')}</b><span class="font-semibold text-rose-800">${pos}</span></div>
-      <div class="bg-slate-50 rounded-xl p-3 border text-xs font-mono space-y-1">
-        <div class="flex justify-between"><span>BC(${sBC.text}) × AltA(${sAA.text})</span><b class="text-rose-600">${prod(sBC,sAA)}</b></div>
-        <div class="flex justify-between"><span>AC(${sAC.text}) × AltB(${sBB.text})</span><b class="text-rose-600">${prod(sAC,sBB)}</b></div>
-        <div class="flex justify-between"><span>AB(${sAB.text}) × AltC(${sCC.text})</span><b class="text-rose-600">${prod(sAB,sCC)}</b></div>
-      </div>`;
-  } else {
-    const og=(!col&&O&&G)?dist(O,G):0, gh=(!col&&G&&H)?dist(G,H):0;
-    p.innerHTML=`
-      <div><span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 text-[11px] font-bold">${Lp('四心比較・歐拉線','Comparison & Euler Line')}</span></div>
-      <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-        <div class="p-2.5 rounded-xl bg-indigo-50"><b>G</b> ${fmtC(G)}</div>
-        <div class="p-2.5 rounded-xl bg-emerald-50"><b>I</b> ${fmtC(I)}</div>
-        <div class="p-2.5 rounded-xl bg-amber-50"><b>O</b> ${fmtC(O)}</div>
-        <div class="p-2.5 rounded-xl bg-rose-50"><b>H</b> ${fmtC(H)}</div>
-      </div>
-      <div class="bg-violet-50 rounded-xl p-3 border border-violet-200 text-xs space-y-1">
-        <b class="text-violet-900">${Lp('歐拉線 (O-G-H 共線)','Euler Line (O, G, H collinear)')}</b>
-        <p>${L('非等邊三角形中，OG : GH = 1 : 2。','For non-equilateral triangles, OG : GH = 1 : 2.')}</p>
-        <div class="font-mono text-violet-800">OG=${fmt(og)}, GH=${fmt(gh)} ${og>0.01?`(1 : ${fmt(gh/og,2)})`:Lp('四心重合！','All coincide!')}</div>
-      </div>`;
-  }
-}
+      `;
 
-const getPos = e => { const r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
-const hitVertex = (cx,cy) => ['A','B','C'].find(k=>Math.hypot(toC(state.vertices[k]).x-cx,toC(state.vertices[k]).y-cy)<=20)||null;
-canvas.addEventListener('pointerdown',e=>{const p=getPos(e),h=hitVertex(p.x,p.y);if(h){state.dragging=h;canvas.setPointerCapture(e.pointerId);render();}});
-canvas.addEventListener('pointermove',e=>{
-  const p=getPos(e);
-  if(state.dragging){
-    let m=toM(p.x,p.y); if(state.snapToGrid){m.x=Math.round(m.x*2)/2;m.y=Math.round(m.y*2)/2;}
-    m.x=Math.max(-9,Math.min(9,m.x)); m.y=Math.max(-7,Math.min(7,m.y));
-    state.vertices[state.dragging]=m; render();
-  } else { const h=hitVertex(p.x,p.y); if(h!==state.hovered){state.hovered=h;canvas.style.cursor=h?'grab':'crosshair';render();} }
-});
-const endDrag=()=>{if(state.dragging){state.dragging=null;render();}};
-canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
+      body.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (quizState.answered) return;
+          quizState.answered = true;
+          const choice = parseInt(btn.dataset.opt, 10);
+          const correct = choice === item.answer;
+          if (correct) quizState.score++;
 
-document.querySelectorAll('.mode-tab').forEach(t=>t.onclick=()=>{
-  state.mode=t.dataset.mode;
-  document.querySelectorAll('.mode-tab').forEach(x=>x.className=`mode-tab flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold ${x.dataset.mode===state.mode?'bg-indigo-600 text-white':'text-slate-600 hover:bg-slate-100'}`);
-  renderOptionsBar(); render();
-});
-document.querySelectorAll('.preset-btn').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.preset];state.vertices={A:{...p.A},B:{...p.B},C:{...p.C}};render();});
-document.getElementById('chkSnap').onchange=e=>state.snapToGrid=e.target.checked;
-document.getElementById('btnReset').onclick=()=>{const p=PRESETS.acute;state.vertices={A:{...p.A},B:{...p.B},C:{...p.C}};render();};
-[['ax','A','x'],['ay','A','y'],['bx','B','x'],['by','B','y'],['cx','C','x'],['cy','C','y']].forEach(([id,k,ax])=>{
-  document.getElementById(id).oninput=e=>{const v=parseFloat(e.target.value);if(!Number.isNaN(v)){state.vertices[k][ax]=Math.max(-9,Math.min(9,v));render();}};
-});
-document.querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{
-  state.lang=b.dataset.lang;
-  document.querySelectorAll('.lang-btn').forEach(x=>x.className=`lang-btn px-2 py-1 rounded-md text-[11px] font-semibold ${x.dataset.lang===state.lang?'bg-white text-indigo-700':'text-slate-600'}`);
-  applyI18n(); renderOptionsBar(); render();
-});
+          body.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.answer) {
+              b.className = 'quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border border-emerald-500 bg-emerald-50 text-xs sm:text-sm font-semibold text-emerald-800';
+            } else if (i === choice && !correct) {
+              b.className = 'quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border border-rose-400 bg-rose-50 text-xs sm:text-sm font-semibold text-rose-800';
+            } else {
+              b.className = 'quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-400';
+            }
+          });
 
-const QUIZ=[
-  {zh:'形心 (G) 將每條中線分成什麼比例？',en:'In what ratio does Centroid (G) divide each median?',opts:['1 : 1','2 : 1','3 : 1','1 : 2'],ans:1,ex:'頂點到形心 : 形心到中點 = 2 : 1 | Vertex-to-G : G-to-midpoint = 2 : 1.'},
-  {zh:'鈍角三角形中，哪兩心落在外部？',en:'Which two centres lie outside an obtuse triangle?',opts:['G & I','I & O','O & H','G & H'],ans:2,ex:'G、I 必在內部；鈍角 △ 的 O、H 在外部。'},
-  {zh:'邊長 3, 4, 5（面積 Δ=6）的內切圓半徑 r 是？',en:'Inradius r of a 3-4-5 triangle (area Δ=6)?',opts:['1','1.5','2','2.5'],ans:0,ex:'r = 2Δ/(a+b+c) = 12/12 = 1.'},
-  {zh:'直角三角形的外心 O 與垂心 H 在哪？',en:'Where are O and H in a right triangle?',opts:['Both inside','O at vertex, H at mid','O at hypotenuse mid, H at right-angle vertex','Both outside'],ans:2,ex:'O 在斜邊中點，H 在直角頂點。'},
-  {zh:'底邊 AB 斜率為 2/3，從 C 作高線的斜率是？',en:'If slope of AB is 2/3, slope of altitude from C?',opts:['2/3','-2/3','3/2','-3/2'],ans:3,ex:'高線 ⊥ 底邊，斜率乘積為 −1。'}
-];
-let qIdx=0,qScore=0,qDone=false;
-function renderQuiz(){
-  const body=document.getElementById('quizBody'), prog=document.getElementById('quizProgress'), nxt=document.getElementById('btnQuizNext');
-  if(qIdx>=QUIZ.length){prog.textContent=Lp('完成','Done');nxt.classList.add('hidden');body.innerHTML=`<div class="text-center py-6"><div class="text-3xl font-bold text-amber-600 mb-2">${qScore}/${QUIZ.length}</div><p class="text-sm font-semibold">${Lp('測驗完成！','Quiz Complete!')}</p></div>`;return;}
-  const it=QUIZ[qIdx]; prog.textContent=`${qIdx+1} / ${QUIZ.length}`; nxt.classList.add('hidden'); qDone=false;
-  body.innerHTML=`<p class="text-sm font-semibold mb-3">${state.lang==='zh'?it.zh:state.lang==='en'?it.en:`${it.zh}<br/><span class="text-xs font-normal text-slate-500">${it.en}</span>`}</p>
-    <div class="space-y-2">${it.opts.map((o,i)=>`<button data-i="${i}" class="qo w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm hover:bg-slate-50">${o}</button>`).join('')}</div>
-    <div id="qfb" class="hidden mt-3 p-2.5 rounded-lg text-xs"></div>`;
-  body.querySelectorAll('.qo').forEach(btn=>btn.onclick=()=>{
-    if(qDone) return; qDone=true; const ch=+btn.dataset.i, ok=ch===it.ans; if(ok) qScore++;
-    body.querySelectorAll('.qo').forEach((b,i)=>{b.disabled=true;b.className=`qo w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm ${i===it.ans?'border-emerald-500 bg-emerald-50 font-semibold':i===ch?'border-rose-400 bg-rose-50':'text-slate-400'}`;});
-    const fb=document.getElementById('qfb'); fb.classList.remove('hidden'); fb.className=`mt-3 p-2.5 rounded-lg text-xs ${ok?'bg-emerald-50 text-emerald-800':'bg-rose-50 text-rose-800'}`;
-    fb.textContent=`${ok?Lp('答對！','Correct!'):Lp('答錯。','Wrong.')} ${it.ex}`;
-    nxt.classList.remove('hidden');
-  });
-}
-document.getElementById('btnQuizOpen').onclick=()=>{qIdx=0;qScore=0;document.getElementById('quizModal').classList.remove('hidden');renderQuiz();};
-document.getElementById('btnQuizClose').onclick=()=>document.getElementById('quizModal').classList.add('hidden');
-document.getElementById('btnQuizNext').onclick=()=>{qIdx++;renderQuiz();};
+          const fb = document.getElementById('quizFeedback');
+          fb.classList.remove('hidden');
+          fb.className = `p-3 rounded-xl text-xs leading-relaxed ${correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+          const prefix = correct ? Lplain('答對了！', 'Correct!') : Lplain('答錯了。', 'Incorrect.');
+          const exp = state.lang === 'zh' ? item.exZh : (state.lang === 'en' ? item.exEn : `${item.exZh}<br/>${item.exEn}`);
+          fb.innerHTML = `<strong>${prefix}</strong> ${exp}`;
 
-window.addEventListener('resize',resize);
-window.onload=()=>{applyI18n();renderOptionsBar();resize();};
-</script>
+          nextBtn.textContent = quizState.idx === QUIZ_QUESTIONS.length - 1 ? Lplain('查看結果', 'Results') : Lplain('下一題', 'Next');
+          nextBtn.classList.remove('hidden');
+        });
+      });
+    }
+
+    document.getElementById('btnQuizOpen').addEventListener('click', () => {
+      quizState = { idx: 0, score: 0, answered: false };
+      document.getElementById('quizModal').classList.remove('hidden');
+      renderQuiz();
+    });
+
+    document.getElementById('btnQuizClose').addEventListener('click', () => {
+      document.getElementById('quizModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnQuizNext').addEventListener('click', () => {
+      quizState.idx++;
+      quizState.answered = false;
+      renderQuiz();
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          const active = b.dataset.lang === state.lang;
+          b.className = `lang-btn px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+            active ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+        applyStaticI18n();
+        renderVisualOptionsBar();
+        render();
+        if (!document.getElementById('quizModal').classList.contains('hidden')) {
+          renderQuiz();
+        }
+      });
+    });
+
+    // =========================================================
+    // Init
+    // =========================================================
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      if (window.lucide) lucide.createIcons();
+      applyStaticI18n();
+      renderVisualOptionsBar();
+      resizeCanvas();
+    };
+  </script>
 </body>
 </html>
